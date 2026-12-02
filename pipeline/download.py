@@ -146,6 +146,7 @@ SCHOOLS = {
 }
 
 CKAN = "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_show?id="
+CURRENT_YEAR = time.localtime().tm_year
 # local name -> (package id, resource name, expected leading bytes)
 TORONTO = {
     "toronto_neighbourhoods_4326.geojson": ("neighbourhoods", "Neighbourhoods - 4326.geojson", b"{"),
@@ -194,7 +195,7 @@ TORONTO = {
     # current year's grows each month; 2019 on are 90 to 390 MB each); bikeshare.py keeps their
     # counts by station and month in pipeline/bikeshare/, so only the years it lacks are needed.
     **{f"toronto_bikeshare_{y}.zip": ("bike-share-toronto-ridership-data", f"bikeshare-ridership-{y}.zip", b"PK")
-       for y in range(2017, 2027)},
+       for y in range(2017, max(2028, CURRENT_YEAR + 2))},
     "toronto_ttc_gtfs.zip": ("ttc-routes-and-schedules", "TTC Routes and Schedules Data", b"PK"),
     "toronto_ptc_summary.csv": (
         "private-transportation-companies-summary-and-trip-data", "summary_stats.csv", b"_id,"),
@@ -484,10 +485,13 @@ def fetch_checked(url: str, dest: Path, digest: str) -> bool:
     return True
 
 
-def ckan_url(package: str, resource: str) -> str:
+def ckan_resources(package: str) -> dict[str, str]:
     with urllib.request.urlopen(urllib.request.Request(CKAN + package, headers=UA), timeout=60) as r:
-        res = json.load(r)["result"]["resources"]
-    return next(x["url"] for x in res if x["name"] == resource)
+        return {x["name"]: x["url"] for x in json.load(r)["result"]["resources"]}
+
+
+def ckan_url(package: str, resource: str) -> str:
+    return ckan_resources(package)[resource]
 
 
 def toronto_file(name: str, fresh: bool = False) -> tuple[bool, str]:
@@ -499,11 +503,20 @@ def toronto_file(name: str, fresh: bool = False) -> tuple[bool, str]:
         return True, ""
     print(f"fetch   {name}")
     try:
-        url = ckan_url(package, resource)
+        res = ckan_resources(package)
     except Exception as e:
         print(f"  could not resolve resource: {e}")
         return False, f"https://open.toronto.ca/dataset/{package}/ ({resource})"
-    return fetch(url, dest, magic, attempts=6), url
+    yr = time.localtime().tm_year
+    if resource not in res:
+        # Early in a new year, Bike Share's zip for that year isn't on the portal yet (trips arrive 6-10 weeks
+        # after a month ends); wait cleanly if last year's zip is still listed under the usual naming.
+        if name == f"toronto_bikeshare_{yr}.zip" and f"bikeshare-ridership-{yr - 1}.zip" in res:
+            print(f"wait    {name}: {resource} not posted yet")
+            return True, ""
+        print(f"  could not resolve resource: {resource!r} not in package")
+        return False, f"https://open.toronto.ca/dataset/{package}/ ({resource})"
+    return fetch(res[resource], dest, magic, attempts=6), res[resource]
 
 
 def toronto(names: list[str], fresh: bool) -> list:

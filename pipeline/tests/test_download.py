@@ -126,5 +126,41 @@ class Trreb(Server):
         self.assertEqual(len(list((self.dir / "reports").glob("*.pdf"))), 3)
 
 
+class BikeShareRollover(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def test_current_year_zip_waits_when_not_posted_yet_but_older_or_renamed_fails(self):
+        self.assertIn("toronto_bikeshare_2027.zip", download.TORONTO)
+        self.assertIn("toronto_bikeshare_2027.zip", download.ON_REQUEST)
+        res_early_2027 = {"bikeshare-ridership-2026.zip": "https://example.test/2026.zip"}
+        with mock.patch.object(download, "RAW", self.dir), \
+                mock.patch.object(download, "ckan_resources", return_value=res_early_2027), \
+                mock.patch.object(download.time, "localtime", return_value=mock.Mock(tm_year=2027)):
+            self.assertEqual(quiet(download.toronto_file, "toronto_bikeshare_2027.zip", fresh=True), (True, ""))
+            # A prior year missing, or a renamed resource pattern, still stops the run.
+            ok, _ = quiet(download.toronto_file, "toronto_bikeshare_2025.zip", fresh=True)
+            self.assertFalse(ok)
+        with mock.patch.object(download, "RAW", self.dir), \
+                mock.patch.object(download, "ckan_resources", return_value={"Some New Name 2026.zip": "https://example.test/x"}), \
+                mock.patch.object(download.time, "localtime", return_value=mock.Mock(tm_year=2027)):
+            ok, _ = quiet(download.toronto_file, "toronto_bikeshare_2027.zip", fresh=True)
+            self.assertFalse(ok)
+
+    def test_bike_years_keeps_prior_year_through_april_and_until_december_is_committed(self):
+        import datetime as dt
+        import data_refresh
+
+        cm = self.dir / "city_month.csv"
+        cm.write_text("month,trips\n2025-12,100\n2026-09,200\n")
+        self.assertEqual(data_refresh.bike_years(dt.date(2026, 12, 18), cm), [2026])
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 1, 18), cm), [2026, 2027])
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 4, 18), cm), [2026, 2027])
+        # Even in May, if 2026-12 hasn't landed yet, 2026 stays in the refresh list.
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 5, 18), cm), [2026, 2027])
+        cm.write_text("month,trips\n2025-12,100\n2026-12,200\n2027-03,300\n")
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 5, 18), cm), [2027])
+
+
 if __name__ == "__main__":
     unittest.main()

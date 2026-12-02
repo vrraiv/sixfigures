@@ -415,7 +415,7 @@ kinds-recut:
 # station and cause.
 .PHONY: bikeshare transport ttc transport-page refresh-transport
 bikeshare:
-	$(PYTHON) pipeline/download.py --toronto $(foreach y,2017 2018 2019 2020 2021 2022 2023 2024 2025 2026,toronto_bikeshare_$(y).zip) toronto_intersections_4326.csv toronto_neighbourhoods_4326.geojson
+	$(PYTHON) pipeline/download.py --toronto $(foreach y,$(shell seq 2017 $$(date +%Y)),toronto_bikeshare_$(y).zip) toronto_intersections_4326.csv toronto_neighbourhoods_4326.geojson
 	$(PYTHON) pipeline/bikeshare.py
 
 transport:

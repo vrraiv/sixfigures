@@ -75,9 +75,19 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 PY = sys.executable
 
-# Bike Share's file for a year is finished early in the next: until April, read last year's too.
+# Bike Share's file for a year is finished early in the next: until May (and whenever an
+# earlier year's December isn't in city_month.csv yet), read from that year on.
+def bike_years(today: dt.date, city_month: Path = HERE / "bikeshare" / "city_month.csv") -> list[int]:
+    start = today.year - 1 if today.month <= 4 else today.year
+    if city_month.exists():
+        months = set(pd.read_csv(city_month, usecols=["month"]).month)
+        while start > 2017 and f"{start - 1}-12" not in months:
+            start -= 1
+    return list(range(start, today.year + 1))
+
+
 _TODAY = dt.date.today()
-BIKE_YEARS = [_TODAY.year - 1, _TODAY.year] if _TODAY.month <= 3 else [_TODAY.year]
+BIKE_YEARS = bike_years(_TODAY)
 
 PARTS = {
     "prices": {

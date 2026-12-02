@@ -243,7 +243,7 @@ function renderYears() {
     panel("Affordable rental pipeline, by stage", `<ol class="af-list">${af.stages.map((s, k) => {
       const v = af.city.affordable[k], max = Math.max(...af.city.affordable);
       return `<li data-tip="${escapeHTML(`${s}<br>${fmtN(af.city.projects[k])} projects · <b>${fmtN(v)}</b> affordable homes · ${fmtN(af.city.rgi[k])} rent-geared-to-income`)}"><span class="cl-name">${escapeHTML(s)}</span><span class="af-bar"><span style="width:${(v / max) * 100}%"></span></span><span class="cl-val">${fmtN(v)}</span></li>`;
-    }).join("")}</ol>`, "Affordable homes by the project's status today (a snapshot: the file has no dates)."),
+    }).join("")}</ol>`, "Affordable homes approved since 2020, by the project's status today (a snapshot: the file has no dates)."),
   ].join("");
   $("panels").innerHTML = html;
 }

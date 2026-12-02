@@ -293,20 +293,31 @@ def families(apps: pd.DataFrame) -> pd.Series:
     return apps["APPLICATION#"].map(find)
 
 
-def affordable() -> tuple[pd.DataFrame, pd.DataFrame]:
-    f = pd.read_csv(FILES["affordable"])
+AFFORDABLE_COLS = {
+    "affordable": "Net New Affordable Homes Approved Since 2020",
+    "market_rent_controlled": "Rent-Controlled Market Homes Approved Since 2020",
+    "rgi": "RGI Homes Approved Since 2020",
+    "supportive": "Supportive Homes Approved Since 2020",
+}
+
+
+def affordable(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    src = path or FILES["affordable"]
+    f = pd.read_csv(src)
+    need = {"Project ID", "Address", "Development Status", "geometry", *AFFORDABLE_COLS.values()}
+    missing = sorted(need - set(f.columns))
+    if missing:
+        sys.exit(f"{src.name}: missing columns {missing}; has the file's layout changed?")
     xy = f.geometry.map(lambda g: json.loads(g)["coordinates"][0])
     pts = gpd.GeoDataFrame(f.drop(columns="geometry"), geometry=gpd.points_from_xy(xy.str[0], xy.str[1]), crs=4326)
     placed = pd.DataFrame(in_toronto(pts).drop(columns="geometry"))
     f = f.drop(columns="geometry").merge(placed[["Project ID", "DAUID", "nbhd_id"]], on="Project ID", how="left")
-    kinds = {"affordable": "Affordable Homes Approved", "market_rent_controlled": "Rent-Controlled Market Units Approved",
-             "rgi": "RGI Homes Approved", "supportive": "Supportive Units"}
-    for k, v in kinds.items():
-        f[k] = number(f[v])
-    f["status"] = f.Status.str.strip()
-    detail = f[["Project ID", "Anchor Address", "status", *kinds, "DAUID", "nbhd_id"]]
+    for k, v in AFFORDABLE_COLS.items():
+        f[k] = number(f[v]).fillna(0)
+    f["status"] = f["Development Status"].str.strip()
+    detail = f[["Project ID", "Address", "status", *AFFORDABLE_COLS, "DAUID", "nbhd_id"]]
     p = f[f.nbhd_id.notna()].assign(projects=1)
-    return p.groupby(["nbhd_id", "status"])[["projects", *kinds]].sum().reset_index(), detail
+    return p.groupby(["nbhd_id", "status"])[["projects", *AFFORDABLE_COLS]].sum().reset_index(), detail
 
 
 def corr(x: pd.Series, y: pd.Series) -> dict:
@@ -398,10 +409,11 @@ def main() -> int:
 
     aff, detail = affordable()
     detail.to_csv(DETAIL / "city_affordable.csv", index=False)
-    checks["affordable"] = {**rate(detail), "snapshot": "no dates in the file", "homes": {k: int(detail[k].sum()) for k in
-                                                     ("affordable", "market_rent_controlled", "rgi", "supportive")},
+    checks["affordable"] = {**rate(detail), "snapshot": "no dates in the file",
+                            "homes": {k: round(float(detail[k].sum())) for k in
+                                      ("affordable", "market_rent_controlled", "rgi", "supportive")},
                             "supportive_equal_to_rgi": int(((detail.supportive > 0)
-                                                            & (detail.supportive == detail.rgi)).sum()),
+                                                            & np.isclose(detail.supportive, detail.rgi)).sum()),
                             "with_supportive": int((detail.supportive > 0).sum())}
     print(f"affordable: {checks['affordable']}")
 
