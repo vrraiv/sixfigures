@@ -189,7 +189,7 @@ Getting Around, `/insights/transport/`, is the one topic shown by month, because
 that fine: every Bike Share Toronto trip (January 2017 on, 44 million of them), the City's daily
 summary of ride-hail trips (2018 on), the TTC's schedule and its log of subway delays (2014 on) and the City's
 permanent bicycle counters. For the city it has each source's latest month against a year before,
-the series month by month (Bike Share and ride-hail also as the year to each month against 2019),
+the series month by month (Bike Share also stacked January to December by year, and Bike Share and ride-hail as the year to each month against 2019),
 and Bike Share's trips by the hour of the day. Bike Share's trips are by station, so they can be
 mapped: by neighbourhood, for any year or month from 2019, trips started or ended (as counts or per
 1,000 residents), the change from a year before, trips ended per 100 started, and today's stations

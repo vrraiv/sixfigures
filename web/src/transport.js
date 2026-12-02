@@ -4,7 +4,7 @@
 // trips are those of the stations inside it.
 import "./style.css";
 import { $, COLORS, DIVERGING, MEASURES as CENSUS, defNote, defTip, defined, escapeHTML, isMoney, ordinal, sign, loadJSON, loadFailed, own } from "./catalogue.js";
-import { chart, fmtR, initPick, initTip, key, quantile, rColor, seg, spark, spearman } from "./charts.js";
+import { chart, fmtR, initPick, initTip, key, lineKey, quantile, rColor, seg, spark, spearman, yearLines } from "./charts.js";
 import { buildToc } from "./nbtools.js";
 import { lc } from "./units.js";
 
@@ -78,12 +78,25 @@ function renderMonths() {
   const lines = ["YU", "BD", "SHP"], rest = S.months.map((_, k) => S.lines.SRT.minutes[k] + S.lines.other.minutes[k]);
   const modelFrom = B.modelled.findIndex((v, k) => v > 0.9 * B.trips[k]);
   const ebike = B.months.map((_, k) => (modelFrom >= 0 && k >= modelFrom && B.modelled[k] ? (B.ebike[k] / B.modelled[k]) * 100 : null));
+  const ys = yearLines(B.months, B.trips, { accent: ORANGE, recentColor: DARK });
+  const ySpan = ys.years.length > 1 ? `${ys.years[0]} to ${ys.current}` : String(ys.current);
+  const ytdRange = !ys.partial ? `all of ${ys.current}`
+    : ys.haveMonths.length === 1 ? `${LONG[ys.lastMonth]} ${ys.current}`
+    : `${LONG[ys.haveMonths[0]]} to ${LONG[ys.lastMonth]} ${ys.current}`;
+  const prevRange = !ys.partial ? String(ys.prev)
+    : ys.haveMonths.length === 1 ? `${LONG[ys.lastMonth]} ${ys.prev}`
+    : `the same months of ${ys.prev}`;
+  const ytdNote = ys.curSum ? ` In ${ytdRange} riders made ${fmtN(ys.curSum)} trips${ys.prevSame ? ` (${fmtSPct((ys.curSum / ys.prevSame - 1) * 100)} from ${prevRange})` : ""}.` : "";
   $("panels").innerHTML = [
     panel("Bike Share trips", chart({ labels: bl, fmt: fmtBig, tipLabel: (_, k) => mlLong(B.months[k]),
       bars: [{ name: "Members", color: MID, values: B.member }, { name: "Casual riders", color: LIGHT, values: B.casual },
         { name: "All riders", color: GREY, values: B.trips.map((v, k) => (B.member[k] == null ? v : null)) }] })
       + key([["Members", MID], ["Casual riders", LIGHT], ["Kind of rider not known", GREY]]),
     `Trips of a minute or more, by the month they started, ${ml(B.months[0])} to ${ml(B.months.at(-1))}. A casual rider pays by the trip or the day; a member by the year or month. ${splitNote}`),
+    panel("Bike Share trips, year by year", chart({ labels: MON, fmt: fmtBig, tipFmt: fmtN, tipLabel: (_, k) => LONG[k], tipReverse: true,
+      lines: ys.lines })
+      + lineKey(ys.keyItems),
+    `The same monthly trips on one January-to-December calendar, ${ySpan}, with older years more faded and dashed.${ytdNote}`),
     panel("Ride-hail trips a day", chart({ labels: rl, fmt: fmtBig, tipLabel: (_, k) => mlLong(R.months[k]),
       lines: [{ name: "Trips a day", color: DARK, values: rideDaily }] }),
     `Trips with Uber, Lyft and the other licensed companies that started or ended in Toronto, averaged over the month's days, ${ml(R.months[0])} to ${ml(R.months.at(-1))}. Taxis and deliveries are not included.`),

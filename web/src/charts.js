@@ -243,7 +243,8 @@ function yTicks(lo, hi, fmt) {
 }
 // marks: [{ at, label }] draws a dated rule across the chart, `at` a fractional bar index (1.5:
 // halfway through the second bar), with a short label at its top.
-export function chart({ labels, bars = [], lines = [], fmt, tipLabel = (l) => l, height = 170, zero = true, partialFrom = null, marks = [] }) {
+const MON_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function chart({ labels, bars = [], lines = [], fmt, tipFmt = fmt, tipLabel = (l) => l, tipReverse = false, height = 170, zero = true, partialFrom = null, marks = [] }) {
   const n = labels.length;
   const sum = (vs) => vs.reduce((a, v) => a + (v ?? 0), 0);
   const stackTop = labels.map((_, k) => sum(bars.filter((s) => !s.neg).map((s) => s.values[k])));
@@ -256,7 +257,7 @@ export function chart({ labels, bars = [], lines = [], fmt, tipLabel = (l) => l,
   const { ticks } = yTicks(lo, hi);
   lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1));
   const y = (v) => 100 - ((v - lo) / (hi - lo || 1)) * 100, bw = 100 / n, x = (k) => (k + 0.5) * bw;
-  let svg = "";
+  let svg = "", dots = "";
   labels.forEach((l, k) => {
     let up = 0, down = 0;
     for (const s of bars) {
@@ -268,12 +269,24 @@ export function chart({ labels, bars = [], lines = [], fmt, tipLabel = (l) => l,
   });
   for (const s of lines) {
     const pts = s.values.map((v, k) => (v == null ? null : `${x(k).toFixed(2)},${y(v).toFixed(2)}`));
-    const runs = [[]];
-    pts.forEach((p) => (p ? runs.at(-1).push(p) : runs.push([])));
-    svg += runs.filter((r) => r.length).map((r) => `<polyline points="${r.join(" ")}" fill="none" stroke="${s.color}" stroke-width="2" vector-effect="non-scaling-stroke"${s.dash ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
+    const runs = [[]], runIdx = [[]];
+    pts.forEach((p, k) => {
+      if (p) { runs.at(-1).push(p); runIdx.at(-1).push(k); }
+      else if (runs.at(-1).length) { runs.push([]); runIdx.push([]); }
+    });
+    const dash = s.dash ? ` stroke-dasharray="${typeof s.dash === "string" ? s.dash : "4 3"}"` : "";
+    const op = s.opacity != null ? ` stroke-opacity="${s.opacity}"` : "";
+    svg += runs.filter((r) => r.length > 1).map((r) => `<polyline points="${r.join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.width ?? 2}" vector-effect="non-scaling-stroke"${dash}${op}/>`).join("");
+    const dotKs = new Set(runIdx.filter((r) => r.length === 1).map((r) => r[0]));
+    const lastK = s.values.findLastIndex((v) => v != null);
+    if (s.endDot && lastK >= 0) dotKs.add(lastK);
+    for (const k of dotKs) {
+      dots += `<span class="ch-dot" style="left:${x(k).toFixed(2)}%;bottom:${(100 - y(s.values[k])).toFixed(2)}%;background:${s.color}${s.opacity != null ? `;opacity:${s.opacity}` : ""}"></span>`;
+    }
   }
+  const tipSeries = tipReverse ? [...bars, ...[...lines].reverse()] : [...bars, ...lines];
   const tips = labels.map((l, k) => {
-    const rows = [...bars, ...lines].filter((s) => s.values[k] != null).map((s) => `${s.name}: <b>${fmt(s.values[k])}</b>`).join("<br>");
+    const rows = tipSeries.filter((s) => s.values[k] != null).map((s) => `${s.name}: <b>${tipFmt(s.values[k])}</b>`).join("<br>");
     return `<span class="ch-hit" style="left:${k * bw}%;width:${bw}%" data-tip="${escapeHTML(`${tipLabel(l, k)}<br>${rows}`)}"></span>`;
   }).join("");
   const yt = ticks.map((v) => `<span class="sc-ytick" style="bottom:${100 - y(v)}%">${fmt(v)}</span><span class="sc-gy" style="bottom:${100 - y(v)}%"></span>`).join("");
@@ -288,10 +301,63 @@ export function chart({ labels, bars = [], lines = [], fmt, tipLabel = (l) => l,
   // a screen reader, or anyone who wants the numbers: closed until asked for.
   const all = [...bars, ...lines];
   const table = `<details class="ch-data"><summary>Figures as a table</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="txt"></th>${all.map((s) => `<th>${s.name}</th>`).join("")}</tr></thead>
-    <tbody>${labels.map((l, k) => `<tr><th>${tipLabel(l, k)}</th>${all.map((s) => `<td>${s.values[k] == null ? "—" : fmt(s.values[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
-  return `<div class="ch-box" style="height:${height}px${marks.length ? `;margin-top:${13 * marks.length + 6}px` : ""}">${yt}${zeroLine}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${tips}</div><div class="ch-xticks">${xt}</div>${table}`;
+    <tbody>${labels.map((l, k) => `<tr><th>${tipLabel(l, k)}</th>${all.map((s) => `<td>${s.values[k] == null ? "—" : tipFmt(s.values[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+  return `<div class="ch-box" style="height:${height}px${marks.length ? `;margin-top:${13 * marks.length + 6}px` : ""}">${yt}${zeroLine}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${dots}${tips}</div><div class="ch-xticks">${xt}</div>${table}`;
 }
 export const key = (items) => `<ul class="year-key">${items.map(([name, color, kind]) => `<li><span class="${kind === "line" ? "key-line" : "key-sq"}" style="background:${color}"></span>${name}</li>`).join("")}</ul>`;
+export const lineKey = (items) => `<ul class="year-key">${items.map(({ name, color, width = 2, dash = "", opacity = 1, dot = false }) => {
+  const x2 = dot ? 18 : 22;
+  return `<li><svg class="key-swatch" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" y1="5" x2="${x2}" y2="5" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""}${opacity < 1 ? ` stroke-opacity="${opacity}"` : ""}/>${dot ? `<circle cx="18" cy="5" r="3" fill="${color}" stroke="#fcfcfb" stroke-width="1"/>` : ""}</svg>${escapeHTML(name)}</li>`;
+}).join("")}</ul>`;
+
+// Stack a monthly ("YYYY-MM") series onto one Jan–Dec axis, one line per calendar year:
+// older years are more faded and dashed; the latest year with data stands out solid on top.
+export function yearLines(months, vals, { accent = "#c2410c", recentColor = COLORS[5], midColor = COLORS[4], oldColor = "#5b7fa6" } = {}) {
+  const byMonth = new Map();
+  for (let k = 0; k < months.length; k++) if (vals[k] != null) byMonth.set(months[k], vals[k]);
+  const years = [...new Set([...byMonth.keys()].map((m) => +m.slice(0, 4)))].sort((a, b) => a - b);
+  const current = years.at(-1) ?? null, prev = years.at(-2) ?? null;
+  const ofYear = (y) => Array.from({ length: 12 }, (_, m) => byMonth.get(`${y}-${String(m + 1).padStart(2, "0")}`) ?? null);
+  const older = years.slice(0, -1), earlier = older.slice(0, -1);
+  const recentCut = Math.max(0, earlier.length - 3);
+  const lines = years.map((y) => {
+    const values = ofYear(y);
+    if (y === current) return { name: String(y), year: y, values, color: accent, width: 2.8, opacity: 1, dash: false, endDot: true };
+    if (y === prev) return { name: String(y), year: y, values, color: recentColor, width: 1.8, opacity: 0.85, dash: "7 3" };
+    const eIdx = earlier.indexOf(y);
+    const u = earlier.length > 1 ? eIdx / (earlier.length - 1) : 1;
+    const isRecent = eIdx >= recentCut;
+    const opacity = +(0.26 + 0.42 * u).toFixed(2);
+    return {
+      name: String(y), year: y, values,
+      color: isRecent ? midColor : oldColor,
+      width: isRecent ? 1.5 : 1.3,
+      opacity,
+      dash: isRecent ? "4.5 3" : "2 3",
+    };
+  });
+  const curVals = lines.at(-1)?.values ?? [];
+  const haveMonths = curVals.map((v, m) => (v != null ? m : -1)).filter((m) => m >= 0);
+  const lastMonth = haveMonths.at(-1) ?? -1;
+  const partial = haveMonths.length > 0 && haveMonths.length < 12;
+  const curSum = haveMonths.reduce((a, m) => a + curVals[m], 0);
+  const prevVals = prev != null ? ofYear(prev) : null;
+  const prevSame = prevVals && haveMonths.length && haveMonths.every((m) => prevVals[m] != null)
+    ? haveMonths.reduce((a, m) => a + prevVals[m], 0) : null;
+
+  const span = (ys) => (ys.length === 1 ? String(ys[0]) : `${ys[0]}–${ys.at(-1)}`);
+  const oldSlice = earlier.slice(0, recentCut), midSlice = earlier.slice(recentCut);
+  const curShort = partial
+    ? (haveMonths.length === 1 ? `${current} (${MON_SHORT[lastMonth]})` : `${current} (${MON_SHORT[haveMonths[0]]}–${MON_SHORT[lastMonth]})`)
+    : String(current);
+  const keyItems = [
+    ...(current != null ? [{ name: curShort, color: accent, width: 2.8, opacity: 1, dot: true }] : []),
+    ...(prev != null ? [{ name: String(prev), color: recentColor, width: 1.8, dash: "7 3", opacity: 0.85 }] : []),
+    ...(midSlice.length ? [{ name: span(midSlice), color: midColor, width: 1.5, dash: "4.5 3", opacity: 0.6 }] : []),
+    ...(oldSlice.length ? [{ name: span(oldSlice), color: oldColor, width: 1.3, dash: "2 3", opacity: 0.36 }] : []),
+  ];
+  return { years, current, prev, lines, keyItems, haveMonths, lastMonth, partial, curSum, prevSame };
+}
 
 // A sparkline: the series' line and its last point.
 export function spark(vals, labels) {
