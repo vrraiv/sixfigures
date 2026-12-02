@@ -35,11 +35,12 @@ export const ROWS = [
       // `under`: also the current link on the pages below it, /n/<slug>/ (scripts/nbhd-pages.mjs)
       { href: "/n/", label: "A–Z", under: true, blurb: "a page of figures for each of the 158 neighbourhoods" },
     ] },
-    { href: "/experiments/", label: "Experiments", blurb: "Tests of how much open data can be made to say, each published with its ranges and its failures: forecasts of school results and home values, and an estimate of what sixplex zoning has done so far.", pages: [
+    { href: "/experiments/", label: "Experiments", blurb: "Tests of how much open data can be made to say, each published with its ranges and its failures: forecasts of school results and home values, and studies of Toronto's fourplex and sixplex zoning.", pages: [
       { href: "/experiments/", label: "About", blurb: "what the experiments are, and how to read them" },
       { href: "/forecasts/", label: "Forecast method", blurb: "how the forecasts are made and tested" },
       { href: "/forecasts/schools/", label: "School forecasts", blurb: "Grade 3 and 6 results for 2026–27" },
       { href: "/forecasts/value/", label: "Dwelling-value forecasts", blurb: "home values in the 2026 Census" },
+      { href: "/experiments/fourplex/", label: "Fourplex zoning", blurb: "what allowing four homes citywide did across residential zones, and why the baseline failed" },
       { href: "/experiments/sixplex/", label: "Sixplex zoning", blurb: "whether allowing six homes on a lot in eight wards has added homes" },
     ] },
   ] },

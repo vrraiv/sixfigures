@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fourplex zoning in Toronto: what changed across residential zones?</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="description" content="Toronto allowed four homes on low-rise residential lots in May 2023. What permits show across detached and multi-unit zones, and why the baseline fails." />
+  </head>
+  <body class="with-nav doc">
+    <!-- site-header -->
+    <section class="bar" aria-label="This page">
+      <h1>Fourplex zoning <span class="sub">What allowing four homes citywide did across residential zones, and why our baseline failed</span></h1>
+    </section>
+
+    <main class="insights fc-doc sx">
+      <p class="fc-exercise"><b>An experiment, not a verdict.</b> This page tests what Toronto's May 2023 citywide fourplex by-law did across low-rise residential zones, from public building permit records and the zoning map. Our comparison failed its own checks and is left up as written.</p>
+
+      <section class="ins-section" aria-labelledby="a-h" data-toc="The short answer">
+        <h2 id="a-h">The short answer</h2>
+        <div id="answer"></div>
+        <div id="cards" class="card-row"></div>
+        <figure class="panel" id="answer-fig"></figure>
+      </section>
+
+      <section class="ins-section" aria-labelledby="q-h" data-toc="What changed">
+        <h2 id="q-h">What changed: one by-law across five residential zones</h2>
+        <div id="what-lede"></div>
+        <div class="map-wrap">
+          <figure class="nb-map" id="nb-map"></figure>
+          <div class="pick-bar empty" id="nb-bar" data-empty="Select a neighbourhood on the map or from the menu above for its lots and multiplex homes."></div>
+        </div>
+        <ul class="corr-key" id="map-key"></ul>
+        <p class="tbl-note" id="map-note"></p>
+      </section>
+
+      <section class="ins-section" aria-labelledby="came-h" data-toc="Detached lots opened">
+        <h2 id="came-h">Builders moved onto detached-house lots, while RM and R zones jumped first</h2>
+        <div id="came-lede"></div>
+        <figure class="panel" id="came-fig"></figure>
+        <div class="tbl-wrap"><table class="tbl" id="zone-tbl"></table></div>
+      </section>
+
+      <section class="ins-section" aria-labelledby="why-h" data-toc="Why the baseline failed">
+        <h2 id="why-h">Why our comparison failed its own tests</h2>
+        <div id="why-lede"></div>
+        <figure class="panel" id="groups-fig"></figure>
+        <div id="why-after"></div>
+      </section>
+
+      <section class="ins-section" aria-labelledby="catchup-h" data-toc="The suburban catch-up">
+        <h2 id="catchup-h">What this shows for the Sixplex experiment: the suburban catch-up</h2>
+        <div id="catchup-lede"></div>
+        <figure class="panel" id="catchup-fig"></figure>
+        <div id="catchup-after"></div>
+      </section>
+
+      <section class="ins-section" aria-labelledby="cant-h" data-toc="What it can't tell you">
+        <h2 id="cant-h">What this can't tell you</h2>
+        <ul id="cant"></ul>
+      </section>
+
+      <section class="ins-section sx-appendix" aria-labelledby="app-h" data-toc="Technical appendix">
+        <h2 id="app-h">Technical appendix</h2>
+        <p>Every part of the test, its checks and its failures. Each section opens.</p>
+        <details><summary>How the estimate was made</summary><div id="est"></div></details>
+        <details><summary>The placebo tests, and what their results mean</summary><div id="placebo-box"></div></details>
+        <details><summary>The same question, asked nineteen other ways</summary>
+          <p id="checks-lede"></p>
+          <div id="checks"></div>
+          <p class="tbl-note" id="checks-note"></p>
+        </details>
+        <details><summary>Ward by ward</summary>
+          <p id="wards-lede"></p>
+          <div class="tbl-wrap"><table class="tbl" id="wards"></table></div>
+        </details>
+        <details><summary>Data, definitions and what was decided when</summary><div id="how"></div></details>
+      </section>
+      <div id="tip" class="tip" role="tooltip" hidden></div>
+    </main>
+
+    <footer class="foot">
+      City of Toronto Open Data: Building Permits (cleared and active), Zoning By-law 569-2013, Address Points, Neighbourhoods and City Wards, under the
+      <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence - Toronto</a>.
+      The by-laws: <a href="https://www.toronto.ca/legdocs/bylaws/2023/law0474.pdf">By-law 474-2023</a> (zoning: duplexes, triplexes and fourplexes citywide) and
+      <a href="https://www.toronto.ca/legdocs/bylaws/2023/law0473.pdf">By-law 473-2023</a> (Official Plan Amendment 649), City of Toronto; see also its
+      <a href="https://www.toronto.ca/city-government/planning-development/planning-studies-initiatives/multiplex-housing/">Multiplex Housing</a> page.
+      <a href="https://github.com/vrraiv/sixfigures">Source</a>
+    </footer>
+    <script type="module" src="/src/fourplex.js"></script>
+  </body>
+</html>

@@ -32,8 +32,8 @@ measure can be mapped, ranked and set against any other. On the site you can:
 - **Look up one neighbourhood**: each of the 158 has its own page of figures, `/n/<name>/`,
   listed A–Z at `/n/`.
 - **Follow the experiments**, which test how much the data can be made to say: forecasts of
-  school results and home values, and an estimate of what sixplex zoning has added so far,
-  each published with its range and its own errors.
+  school results and home values, and studies of what Toronto's fourplex and sixplex zoning
+  changes have done, each published with its range and its own errors.
 
 Everything comes from public sources, credited on each page and listed in the
 [data catalogue](docs/data-catalogue.md). The figures can be downloaded, and the code that
@@ -57,7 +57,7 @@ across the City of Toronto's dissemination areas (DAs) in the 2016 and 2021 cens
 the change between them. Hover for values, click for detail, or search for a Toronto
 address, intersection or neighbourhood to jump there. Around it are pages on schools, housing, sale
 prices, safety and trees by neighbourhood, two explorers that work across all of them,
-and experiments (forecasts, and a study of sixplex zoning). (The map was at `/` until the landing page took that address; the landing
+and experiments (forecasts, and studies of fourplex and sixplex zoning). (The map was at `/` until the landing page took that address; the landing
 page sends old map links, such as `/#m=rent&y=2021`, on to `/census/`.)
 
 Every page carries the same header: a small map of the city and the site's name, two rows
@@ -66,8 +66,8 @@ Housing, Sale prices, Safety, Trees, Getting around); **Tools** the pages that w
 Explorer, Neighbourhood Explorer, Experiments). A section with pages of its own shows them
 in a third row: Census has the 2021 · 2016 map, the 2011 map and Census Insights;
 the Neighbourhood Explorer has Compare and A–Z (the neighbourhood pages count as A–Z's);
-Experiments has About, Forecast method, School forecasts, Dwelling-value forecasts and
-Sixplex zoning. On phones the links fold behind a Menu
+Experiments has About, Forecast method, School forecasts, Dwelling-value forecasts,
+Fourplex zoning and Sixplex zoning. On phones the links fold behind a Menu
 button. The header is defined once, in `scripts/site-nav.mjs`, and written into each page
 at build time (`vite.config.js`); a page holds only a `<!-- site-header -->` comment, and
 a new page is added to the header there (`npm test` checks every built page is in it).
@@ -329,7 +329,30 @@ after `make explorer`), where the choice of method is recorded; the code is
 Experiments, `/experiments/`, introduces the pages that ask more of the data than the rest
 of the site does: what they are, how they are run (the method written down first, a range
 with every number, failures published) and how to read them. They are the forecasts and
-the sixplex study below; the forecasts keep their `/forecasts/` addresses.
+the fourplex and sixplex studies below; the forecasts keep their `/forecasts/` addresses.
+
+Fourplex zoning, `/experiments/fourplex/`, tests the May 2023 citywide by-law (By-law
+474-2023) that allowed up to four homes on low-rise residential lots across Chapter 10 of
+Zoning By-law 569-2013 (`toronto_zoning_4326.gpkg`). Before May 2023, 273,920 parcel
+addresses (`RD` detached, `RS` semi-detached and `RT` townhouse: 64% of Chapter 10, held
+fixed as of the design date) prohibited duplexes, triplexes and fourplexes, while 155,115
+(`R` and `RM`) already listed them. On those newly unlocked lots, multiplex homes proposed
+jumped from 28 in the two years before (2021 Q2 to 2023 Q1) to 797 in the first two years
+after (2023 Q3 to 2025 Q2) and 1,890 through 2026 Q3, passing old-city `R` lots per parcel
+after mid-2025 while `RM` stayed ahead of both. The lot-weighted comparison across the 154
+residential neighbourhoods returned −499 homes (90% permutation range −831 to −170) and
+failed all three placebo tests, and is left up as written: `R` and `RM` were already
+rising faster before 2023 (the early placebo gives about three-fifths of the headline
+slope), and By-law 474-2023 also lifted unit and floor-space limits inside `R` and `RM`
+right after provincial Bill 23 waived development charges. For the Sixplex page, inside
+the sixteen wards left at four units, 76% of post-2023 Chapter 10 multiplex homes sit on
+newly unlocked `RD`/`RS`/`RT` lots; in levels on those lots proposals show no levelling off
+yet (a four-quarter half-life from May 2023 fits worse on levels), whereas on neighbourhood
+slopes against `R` and `RM` a half-life is not pinned down, leaving Sixplex's fade an
+assumption. Its data is `web/public/fourplex.json` (`pipeline/fourplex_insights.py`, `make
+fourplex`), from `pipeline/fourplex/` (`pipeline/fourplex.py`, `make fourplex-data`; `make
+refresh-multiplex` recounts permits with `--refresh` so baseline lots stay fixed); the code
+is `web/src/fourplex.js`.
 
 Sixplex zoning, `/experiments/sixplex/`, asks whether the June 2025 by-law that allowed
 six homes on a lot in eight wards (the Toronto and East York district), leaving sixteen at
@@ -581,7 +604,7 @@ own tests (`pipeline/tests/`), and both run on every pull request
 
 Every dataset, its publisher's update cadence, what the site holds now and how to refresh
 it are in [docs/data-catalogue.md](docs/data-catalogue.md), with the update schedule
-(a monthly run for Getting around and multiplexes, with the Sixplex zoning experiment, a quarterly run for TRREB,
+(a monthly run for Getting around and multiplexes, with the Fourplex and Sixplex zoning experiments, a quarterly run for TRREB,
 Inside Airbnb and the City's street trees and tree points, two annual
 runs, and the 2026 Census releases).
 The monthly and quarterly runs and the yearly police and housing refreshes are automated: the Data

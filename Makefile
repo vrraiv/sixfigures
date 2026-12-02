@@ -264,6 +264,23 @@ sixplex: $(SIXPLEX)
 $(SIXPLEX): pipeline/sixplex_insights.py pipeline/sixplex/by_ward_month.csv pipeline/sixplex/wards.json
 	$(PYTHON) pipeline/sixplex_insights.py
 
+# The Fourplex zoning experiment (Experiments). `make fourplex-data` places residential parcel
+# addresses and permits in Zoning By-law 569-2013's Chapter 10 zones, neighbourhoods and wards
+# (pipeline/fourplex/, committed); `make fourplex` writes web/public/fourplex.json from those
+# tables. `make refresh-multiplex` refreshes it alongside multiplexes and sixplexes.
+FOURPLEX := web/public/fourplex.json
+.PHONY: fourplex fourplex-data
+fourplex-data: $(PERMITRAW) $(RAW)/toronto_address_points_4326.csv $(RAW)/toronto_zoning_4326.gpkg \
+               $(RAW)/toronto_wards_4326.geojson $(INSIGHTS) pipeline/multiplex/projects.csv
+	$(PYTHON) pipeline/fourplex.py
+
+fourplex: $(FOURPLEX)
+
+$(FOURPLEX): pipeline/fourplex_insights.py pipeline/school_insights.py \
+             pipeline/fourplex/neighbourhoods.csv pipeline/fourplex/wards.csv \
+             pipeline/fourplex/by_zone_month.csv pipeline/fourplex/by_nbhd_month.csv pipeline/fourplex/by_ward_month.csv
+	$(PYTHON) pipeline/fourplex_insights.py
+
 # 2006 Census on the 158 neighbourhoods (a model input). insights.py adds its comparable
 # measures to insights.json; since this reads insights.json, its output isn't a prerequisite
 # there (a cycle): after `make census2006`, run `python pipeline/insights.py`. The

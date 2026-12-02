@@ -434,6 +434,35 @@ docstring is the design. The multiplex part of the data refresh runs both after
 - **Two placebo series** come straight from the permit files: laneway and garden suites,
   and new detached houses.
 
+## Fourplex zoning (`fourplex.py`, `fourplex_insights.py`)
+
+`make fourplex-data` runs `pipeline/fourplex.py`, which places Toronto's municipal parcel
+addresses (`ADDRESS_CLASS_DESC == "Land"`) and building permits in 2021 DAs and the 158
+neighbourhoods (`places.py`) and in Chapter 10 low-rise residential zones of Zoning By-law
+569-2013 (`toronto_zoning_4326.gpkg`: `RD`, `RS`, `RT`, `RM`, `R`, or `other`), and counts
+multiplex homes (on `multiplex.py`'s list, dated as `sixplex.py` does) and the two placebo
+series from January 2019 in `pipeline/fourplex/` (committed). `make fourplex` runs
+`pipeline/fourplex_insights.py`, whose docstring records the design chosen in the working
+session on 1 December 2026 before computing any result (committed together with the results),
+and writes `web/public/fourplex.json`. The `multiplex` part of `data_refresh.py` runs both
+after `multiplex.py` and `sixplex.py`.
+
+- **Why `ZN_ZONE`, not `UNITS`.** `Zoning Area - 4326.gpkg` reflects post-2023 rules: `RM`
+  polygons whose earlier `u2` or `u3` unit caps were raised to four by By-law 474-2023 now
+  carry `UNITS == 4.0`, whereas each lot's zone category (`RD`, `RS`, `RT`, `RM`, `R`) was
+  not changed by the by-law.
+- **Why rates per lot, not ratios.** Detached-only neighbourhoods often had zero multiplex
+  homes before May 2023, where a ratio divides by zero. Weighted by each neighbourhood's
+  Chapter 10 parcel count $L_i$, linear least squares decomposes total Chapter 10 homes
+  identically into `expected` (at $d = 0$) plus `extra` ($\hat{\beta} U Q_1$).
+- **Why the baseline failed, and stays up.** Pre-by-law trends already differed (`yearearly`
+  gives about three-fifths of the headline slope before either By-law 474-2023 or Bill 23),
+  and By-law 474-2023 also lifted unit and floor-space limits inside `R` and `RM` alongside
+  Bill 23's development-charge exemptions. The headline estimate (−499 homes) is kept
+  unchanged, alongside the zone-by-zone trajectories and the three catch-up fits. Baseline
+  lot tables (`neighbourhoods.csv`, `wards.csv`) are held fixed when `data_refresh.py` calls
+  `fourplex.py --refresh`.
+
 ## Forecast backtests
 
 `make forecast` runs `pipeline/forecast/schools.py` (one-year forecasts of each
