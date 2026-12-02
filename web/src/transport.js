@@ -247,6 +247,7 @@ function fmtV(v) {
   const u = M[state.m].unit;
   return u === "spct" ? fmtSPct(v) : u === "pct" ? `${v.toFixed(v > 0 && v < 10 ? 1 : 0)}%` : u === "ratio" ? v.toFixed(0) : isRate() ? (v >= 100 ? fmtN(v) : v.toFixed(1)) : fmtN(v);
 }
+const andList = (a) => (a.length < 2 ? a[0] ?? "" : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
 function period() {
   if (isTTC()) return `, the TTC's schedule from ${fmtDate(TT.feeds[state.f])}${M[state.m].unit === "pct" ? "" : ` (a typical weekday: ${fmtDate(TT.days[state.f].weekday)})`}`;
   if (M[state.m].fixed) return "";
@@ -254,12 +255,11 @@ function period() {
   const ks = monthsOf(state.y, 0);
   if (!partial(state.y)) return `, ${state.y}`;
   const have = new Set(ks.map((k) => +NBM[k].slice(5))), lastM = Math.max(...have);
-  if (state.y === YEARS.at(-1) && have.size === lastM) {
-    return `, ${state.y} to date (${lastM === 1 ? LONG[0] : `${LONG[0]} to ${LONG[lastM - 1]}`})`;
-  }
-  const end = state.y === YEARS.at(-1) ? lastM : 12;
+  const inProgress = state.y === YEARS.at(-1);
+  const span = inProgress ? ` to date (${lastM === 1 ? LONG[0] : `${LONG[0]} to ${LONG[lastM - 1]}`})` : "";
+  const end = inProgress ? lastM : 12;
   const missing = Array.from({ length: end }, (_, m) => m + 1).filter((m) => !have.has(m)).map((m) => LONG[m - 1]);
-  return `, ${state.y}, without ${missing.join(", ")}`;
+  return `, ${state.y}${span}${missing.length ? `, without ${andList(missing)}` : ""}`;
 }
 const describe = () => `${escapeHTML(M[state.m].label)}${period()}${isRate() ? " per 1,000 residents (2021 Census)" : ""}`;
 

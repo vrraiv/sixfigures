@@ -261,14 +261,18 @@ def neighbourhood(st: pd.DataFrame) -> pd.Series:
     return j.set_index("station").nbhd_id.reindex(st.station).astype("Int64").set_axis(st.index)
 
 
+def current_year() -> int:
+    return int(pd.Timestamp.today().year)
+
+
 def main(only: list[str]) -> int:
     years = sorted(int(f.stem[-4:]) for f in RAW.glob("toronto_bikeshare_20??.zip"))
     years = [] if only == ["stations"] else [y for y in years if not only or str(y) in only]
     if not years and only != ["stations"]:
-        # When specific years were requested (a refresh) and none is on disk yet (the current
-        # year's zip hasn't been posted), keep the committed trip tables and refresh stations.
-        if only and (OUT / "city_month.csv").exists():
-            print(f"wait    no zip on disk for {', '.join(only)}: keeping committed trip tables")
+        # From May on (once prior years are complete), data_refresh passes [str(current_year())];
+        # if that year's zip hasn't been posted yet, keep the committed trip tables and refresh stations.
+        if only == [str(current_year())] and (OUT / "city_month.csv").exists():
+            print(f"wait    no zip on disk for {only[0]}: keeping committed trip tables")
         else:
             sys.exit("no toronto_bikeshare_<year>.zip in pipeline/raw (make bikeshare fetches them)")
     OUT.mkdir(exist_ok=True)

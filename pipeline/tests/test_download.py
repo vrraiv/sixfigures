@@ -232,12 +232,16 @@ class BikeShareRollover(unittest.TestCase):
 
         empty_live = pd.DataFrame(columns=["station", "name", "lat", "lon", "capacity", "listed"])
         with mock.patch.object(bikeshare, "RAW", raw), mock.patch.object(bikeshare, "OUT", out), \
+                mock.patch.object(bikeshare, "current_year", return_value=2027), \
                 mock.patch.object(bikeshare, "live_stations", return_value=empty_live), \
                 mock.patch.object(bikeshare, "by_intersection", return_value=pd.DataFrame(columns=["lat", "lon"])), \
                 mock.patch.object(bikeshare, "neighbourhood", return_value=pd.Series([1], index=[0], dtype="Int64")):
             # May+: bike_years passes ["2027"], 2027.zip isn't on disk yet -> keeps committed trip tables and exits 0.
             self.assertEqual(quiet(bikeshare.main, ["2027"]), 0)
             self.assertEqual(list(pd.read_csv(out / "city_month.csv").month), ["2026-11", "2026-12"])
+            # A past or mistyped year passed by hand without its zip still stops loudly.
+            with self.assertRaises(SystemExit):
+                quiet(bikeshare.main, ["2026"])
             # Cold run with no arguments and no zips still stops.
             with self.assertRaises(SystemExit):
                 quiet(bikeshare.main, [])
