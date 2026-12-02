@@ -165,6 +165,8 @@ TORONTO = {
     "toronto_intersections_4326.csv": (
         "intersection-file-city-of-toronto", "Centreline Intersection - 4326.csv", b"_id,"),
     "toronto_wards_4326.geojson": ("city-wards", "City Wards Data - 4326.geojson", b"{"),
+    # Zoning By-law 569-2013 polygons (fourplex.py): Chapter 10 residential zones, 21 MB
+    "toronto_zoning_4326.gpkg": ("zoning-by-law", "Zoning Area - 4326.gpkg", b"SQLite format 3\x00"),
     # Building permits (permits.py): 150 MB, 156 MB and 68 MB, refreshed daily
     # upstream; delete them to fetch the current files.
     "toronto_permits_cleared_2017.csv": (

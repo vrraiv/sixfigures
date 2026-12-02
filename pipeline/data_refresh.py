@@ -27,9 +27,9 @@ The parts (each downloads its inputs, then rebuilds its committed outputs):
 
   multiplex  the City's building permits (cleared since 2017, active) and address
            points: houseplexes of 3 to 6 units applied for, to the last whole
-           month (multiplex.py), and from that list the homes proposed by ward
-           and month for the Sixplex zoning experiment (sixplex.py). Monthly, on
-           the 18th, with transport
+           month (multiplex.py), and from that list the homes proposed for the
+           Sixplex and Fourplex zoning experiments (sixplex.py, fourplex.py).
+           Monthly, on the 18th, with transport
 
   trees    the City's street-tree inventory, updated a few times a year (trees.py
            --street-trees: the street-tree figures alone, leaving canopy and heat as
@@ -126,14 +126,15 @@ PARTS = {
     "multiplex": {
         "label": "Multiplexes (houseplexes on building permits)",
         "toronto": ["toronto_permits_cleared_2017.csv", "toronto_permits_active.csv", "toronto_address_points_4326.csv"],
-        # sixplex.py: the closed permit file (permits.py's loader reads all three) and the wards' outlines
-        "toronto_once": ["toronto_permits_cleared_2000_2016.csv", "toronto_wards_4326.geojson"],
-        # sixplex.py reads multiplex.py's list: the Sixplex zoning experiment's table, by ward and month
-        "build": [["multiplex.py"], ["sixplex.py"]],
-        "dirs": ["pipeline/multiplex", "pipeline/sixplex"],
+        # sixplex.py and fourplex.py: the closed permit file, the wards' outlines and Zoning By-law 569-2013
+        "toronto_once": ["toronto_permits_cleared_2000_2016.csv", "toronto_wards_4326.geojson", "toronto_zoning_4326.gpkg"],
+        # sixplex.py and fourplex.py read multiplex.py's list for the two zoning experiments
+        "build": [["multiplex.py"], ["sixplex.py"], ["fourplex.py"]],
+        "dirs": ["pipeline/multiplex", "pipeline/sixplex", "pipeline/fourplex"],
         # a new month of applications, or a project revised or given a permit since the last run
-        "data": ["pipeline/multiplex/projects.csv", "pipeline/sixplex/by_ward_month.csv"],
-        "pages": ["housing_insights.py", "sixplex_insights.py"],
+        "data": ["pipeline/multiplex/projects.csv", "pipeline/sixplex/by_ward_month.csv",
+                 "pipeline/fourplex/by_zone_month.csv", "pipeline/fourplex/by_nbhd_month.csv"],
+        "pages": ["housing_insights.py", "sixplex_insights.py", "fourplex_insights.py"],
     },
     "trees": {
         "label": "Trees (the City's street-tree inventory and tree points)",
@@ -160,7 +161,7 @@ PARTS = {
     },
 }
 PAGE_ORDER = ["price_insights.py", "housing_insights.py", "safety_insights.py", "trees_insights.py", "transport_insights.py",
-              "sixplex_insights.py"]
+              "sixplex_insights.py", "fourplex_insights.py"]
 EXPLORERS = ["explorer_data.py", "affinity.py"]
 # every run: the neighbourhood outlines the page scripts draw (school_insights.paths)
 COMMON_ONCE = ["toronto_neighbourhoods_4326.geojson"]

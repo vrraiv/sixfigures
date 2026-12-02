@@ -71,6 +71,8 @@ pipeline/out/
 !pipeline/ttc/*.csv
 # Homes proposed in multiplex projects by ward and month (sixplex.py), for the Sixplex experiment
 !pipeline/sixplex/*.csv
+# Homes proposed in multiplex projects and low-rise lots by zone, neighbourhood and ward (fourplex.py)
+!pipeline/fourplex/*.csv
 # The derived web/public/*.pmtiles, breaks.json, search.json and data/*.csv ARE committed.
 
 # --- environments / build output ---

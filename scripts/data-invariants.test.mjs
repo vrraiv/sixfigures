@@ -189,6 +189,47 @@ test("the sixplex estimate follows from its counts and sits inside its range", (
   assert.deepEqual(d.headline_placebos.map((c) => c.key), d.placebos.map((c) => c.key));
 });
 
+test("the fourplex estimate decomposes its Chapter 10 counts, sits inside its range, and matches the zone totals", () => {
+  const d = json(`${PUBLIC}/fourplex.json`);
+  assert.equal(d.nbhd.length, 158);
+  assert.equal(d.wards.length, 25);
+  const [p0, p1] = d.pre, [a0, a1] = d.post, [f0, f1] = d.full_post;
+  assert.equal(d.quarters[p0], "2021 Q2");
+  assert.equal(d.quarters[p1], "2023 Q1");
+  assert.equal(d.quarters[d.transition], "2023 Q2");
+  assert.equal(d.quarters[a0], "2023 Q3");
+  assert.equal(d.quarters[a1], "2025 Q2");
+  assert.equal(f0, a0);
+  assert.equal(f1, d.quarters.length - 1);
+
+  const L = d.lots;
+  assert.equal(L.rd + L.rs + L.rt, L.unlocked_lots_in_toronto);
+  assert.equal(L.unlocked_lots_in_toronto + L.allowed_in_toronto, L.ch10_lots_in_toronto);
+  assert.equal(d.nbhd.reduce((s, n) => s + n.ch10_lots, 0), L.ch10_lots_in_toronto);
+  assert.equal(d.nbhd.reduce((s, n) => s + n.unlocked_lots, 0), L.unlocked_lots_in_toronto);
+  assert.equal(d.wards.reduce((s, w) => s + w.ch10_lots, 0), L.ch10_lots_in_toronto);
+
+  const z = d.zones, sum = (vs, a, b) => vs.slice(a, b + 1).reduce((s, v) => s + v, 0);
+  d.quarters.forEach((q, k) => {
+    assert.equal(z.unlocked_plex[k], z.by_zone_plex.RD[k] + z.by_zone_plex.RS[k] + z.by_zone_plex.RT[k], `${q}: unlocked zones add up`);
+    assert.equal(z.allowed_plex[k], z.by_zone_plex.R[k] + z.by_zone_plex.RM[k], `${q}: allowed zones add up`);
+  });
+
+  const h = d.headline;
+  assert.equal(sum(z.unlocked_plex, p0, p1), h.unlocked_t0);
+  assert.equal(sum(z.unlocked_plex, a0, a1), h.unlocked_t1);
+  assert.equal(sum(z.allowed_plex, p0, p1), h.allowed_t0);
+  assert.equal(sum(z.allowed_plex, a0, a1), h.allowed_t1);
+  assert.equal(d.nbhd.reduce((s, n) => s + n.pre, 0), h.t0);
+  assert.equal(d.nbhd.reduce((s, n) => s + n.post, 0), h.t1);
+  assert.ok(Math.abs(h.expected + h.extra - h.t1) < 0.2, "expected and extra decompose Chapter 10 homes");
+  assert.ok(h.extra_lo <= h.extra && h.extra <= h.extra_hi, "the estimate sits inside its range");
+  assert.ok(h.slope_lo_10k <= h.slope_10k && h.slope_10k <= h.slope_hi_10k, "the slope sits inside its range");
+  assert.ok(h.p > 0 && h.p <= 1);
+  assert.equal(d.placebos.length, 3);
+  assert.equal(d.leave_ward.length, 25);
+});
+
 test("Housing multiplexes: whole months, the wards add to the city, the sixplex wards are the by-law's", () => {
   const { multiplex: m } = json(`${PUBLIC}/housing.json`);
   // every number in a nest of objects and arrays, summed
