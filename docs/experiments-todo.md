@@ -71,31 +71,46 @@ and data the site can get. Listed 25 November 2026; nothing here is decided.
 
 ## Method notes for future experiments
 
-- **Consider synthetic control (or synthetic difference-in-differences) before plain diff-in-diff, and treat pre-treatment fit as a hard gate.**
-  - Both zoning studies so far (`Sixplex` and `Fourplex`) hit the same problem: Toronto's rule
-    changes split along the old-city / postwar-suburb seam (`R` and `RM` vs `RD` and `RS`,
-    Toronto and East York vs the outer wards), where pre-existing trends were already diverging
-    before the by-law. Rooming houses, major streets, garden suites and speed cameras all split
-    along similar structural lines and will likely fail unweighted or lot-weighted parallel
-    trends the same way.
-  - Rather than comparing raw group averages, consider **synthetic control** or **synthetic
-    difference-in-differences**: weighting donor neighbourhoods, wards, street segments, or
-    other Ontario municipalities so their pre-period path and baseline stock match the treated
-    units' trajectory.
-  - **Pre-treatment fit will rarely be easy here, and has to be treated seriously.** Municipal
-    series (quarterly permits by neighbourhood, serious collisions near a street) are small and
-    lumpy, so unconstrained weights over many donors will happily fit noise in-sample and fail
-    at once out of sample. Worse, legalization studies often violate the convex hull by
-    construction (newly unlocked `RD` zones sat near zero before 2023; suburbs had almost no
-    legal rooming houses before 2024), or lack donors with comparable housing stock and land
-    values that were not co-treated on the same date.
-  - What treating it seriously means in practice: regularize or restrict the donor pool; fit
-    weights on the earlier part of `Before` and score them on held-out pre-intervention periods
-    *before* touching `After`; check that the chosen donors make substantive sense; and treat a
-    poor held-out pre-treatment fit as a stop sign (publish the descriptive series alone, or
-    bring in external cities) rather than forcing a causal estimate through. Where pre-treatment
-    fit genuinely holds, permutation ranges work the same way as on the existing pages, by
-    refitting the weights under each placebo assignment.
+Noted 1 December 2026, after the Sixplex and Fourplex pages.
+
+- **Weighting the comparison group (synthetic control) can help where plain difference in
+  differences failed, though not with everything that hit both zoning pages.** It failed on
+  both because the areas a rule changed (the old city's `R` and `RM`, or `RD`, `RS` and `RT`
+  in the suburbs) were already on different paths: Sixplex needed an assumed trend fade and
+  Fourplex's regression failed outright. Weighting can match a path before the change. It
+  can't separate other changes made on the same dates (Bill 23's fee waivers, wider `R` and
+  `RM` limits, development charges, rooming-house licensing), or say when a catch-up from
+  near zero will level off.
+- **Which candidates it suits.** Garden suites (lane against no lane) and rooming houses
+  (old rules against new) follow the old-city seam, so weighting is worth trying, though
+  rooming-house permits after March 2024 also mix existing informal houses coming into
+  licensing with new supply. Major streets already compares lots on the same block; keep
+  that, and leave out the lots right behind a major street, which builders can buy together
+  with it. Speed-camera sites were chosen after bad years and the cameras moved every few
+  months; match on years before a site was chosen, and keep comparison streets some distance
+  away.
+- **The two methods need different things, and both require a two-group split.** Moving a
+  design like Fourplex's (graded by each area's unlocked share) to either one drops the
+  variation in how much each area changed. Synthetic control needs the treated areas' path
+  to sit between the comparison areas' paths, level included, so a series near zero before
+  the change can't be matched. The synthetic difference in differences allows a gap in level,
+  but a series flat at zero then fits anything, and it compares changes in homes, not
+  percentages. Choose the scale before fitting.
+- **Write the test down first; pre-treatment fit won't be easy and has to be a hard gate.**
+  Before looking at "after", put in the docstring: which areas may be in the comparison, the
+  scale, the quarters held back (ending before a rule was announced, not just in force), and
+  the bar to pass (for example, on the held-back quarters the fit must beat a plain
+  comparison and miss by less than half the smallest effect worth publishing). If it fails,
+  publish the series alone. Eight quarters of "before" leave about five to fit; say how many
+  areas carry the weight, and don't trust a fit much closer than a small count's own noise.
+- **Ranges.** A permutation range must rerun every choice, including how the comparison areas
+  were picked, under each relabelling, and rank placebos by error after over error before so
+  badly matched ones don't widen the band. With 16 comparison wards the smallest possible
+  p-value is about 0.06. As on the existing pages, it measures how unusual the treated areas
+  are, not chance.
+- **Other cities as a comparison** need what the "whole city" note below asks for: no
+  rezoning, no Housing Accelerator Fund agreement, and permits that separate small
+  multiplexes. Bill 23 allowed three homes a lot across Ontario from November 2022.
 
 ## Sixplex page: things to revisit
 
