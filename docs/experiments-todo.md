@@ -69,6 +69,34 @@ and data the site can get. Listed 25 November 2026; nothing here is decided.
 - **30 km/h local roads:** rolled out street by street with no published district schedule;
   the dates would have to be pieced together from many by-law amendments.
 
+## Method notes for future experiments
+
+- **Consider synthetic control (or synthetic difference-in-differences) before plain diff-in-diff, and treat pre-treatment fit as a hard gate.**
+  - Both zoning studies so far (`Sixplex` and `Fourplex`) hit the same problem: Toronto's rule
+    changes split along the old-city / postwar-suburb seam (`R` and `RM` vs `RD` and `RS`,
+    Toronto and East York vs the outer wards), where pre-existing trends were already diverging
+    before the by-law. Rooming houses, major streets, garden suites and speed cameras all split
+    along similar structural lines and will likely fail unweighted or lot-weighted parallel
+    trends the same way.
+  - Rather than comparing raw group averages, consider **synthetic control** or **synthetic
+    difference-in-differences**: weighting donor neighbourhoods, wards, street segments, or
+    other Ontario municipalities so their pre-period path and baseline stock match the treated
+    units' trajectory.
+  - **Pre-treatment fit will rarely be easy here, and has to be treated seriously.** Municipal
+    series (quarterly permits by neighbourhood, serious collisions near a street) are small and
+    lumpy, so unconstrained weights over many donors will happily fit noise in-sample and fail
+    at once out of sample. Worse, legalization studies often violate the convex hull by
+    construction (newly unlocked `RD` zones sat near zero before 2023; suburbs had almost no
+    legal rooming houses before 2024), or lack donors with comparable housing stock and land
+    values that were not co-treated on the same date.
+  - What treating it seriously means in practice: regularize or restrict the donor pool; fit
+    weights on the earlier part of `Before` and score them on held-out pre-intervention periods
+    *before* touching `After`; check that the chosen donors make substantive sense; and treat a
+    poor held-out pre-treatment fit as a stop sign (publish the descriptive series alone, or
+    bring in external cities) rather than forcing a causal estimate through. Where pre-treatment
+    fit genuinely holds, permutation ranges work the same way as on the existing pages, by
+    refitting the weights under each placebo assignment.
+
 ## Sixplex page: things to revisit
 
 - [ ] If another ward opts in to six homes, it has to leave the comparison group, and the page
