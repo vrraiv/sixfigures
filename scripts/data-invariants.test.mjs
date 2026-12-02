@@ -111,6 +111,10 @@ test("Getting around: whole months in order, and no neighbourhood with more trip
     const city = t.bike.trips[t.bike.months.indexOf(m)];
     for (const rows of [t.nb.starts, t.nb.ends]) {
       assert.equal(rows[k].length, 158, `${m}: a figure for every neighbourhood`);
+      if (city == null) {
+        assert.ok(rows[k].every((v) => v == null), `${m}: missing city month is null across neighbourhoods`);
+        continue;
+      }
       const sum = rows[k].reduce((a, v) => a + v, 0);
       assert.ok(sum <= city, `${m}: the neighbourhoods' ${sum} trips are within the city's ${city}`);
       assert.ok(sum >= 0.95 * city, `${m}: ${((sum / city) * 100).toFixed(1)}% of trips are at a station with a place`);
@@ -258,4 +262,14 @@ test("Housing multiplexes: whole months, the wards add to the city, the sixplex 
   // the neighbourhoods hold the placed projects, so no more than the city's
   assert.ok(total(m.nbhd) <= total(m.city));
   assert.ok(total(m.nbhd) >= 0.97 * total(m.city), "nearly every project is placed");
+
+  const { affordable: af } = json(`${PUBLIC}/housing.json`);
+  const cityManifest = json("pipeline/city/manifest.json").checks.affordable;
+  af.stages.forEach((st, k) => {
+    assert.equal(af.nbhd[st].length, 158);
+    assert.equal(af.nbhd[st].reduce((a, v) => a + v, 0), af.city.affordable[k], `${st}: neighbourhoods add to city stage total`);
+  });
+  for (const kind of ["affordable", "market_rent_controlled", "rgi", "supportive"]) {
+    assert.equal(af.city[kind].reduce((a, v) => a + v, 0), cityManifest.homes[kind], `${kind}: stage totals match manifest`);
+  }
 });

@@ -6,6 +6,7 @@ that isn't posted yet (HTTP 404) from one it couldn't reach.
 import contextlib
 import http.server
 import io
+import json
 import sys
 import tempfile
 import threading
@@ -133,33 +134,78 @@ class BikeShareRollover(unittest.TestCase):
     def test_current_year_zip_waits_when_not_posted_yet_but_older_or_renamed_fails(self):
         self.assertIn("toronto_bikeshare_2027.zip", download.TORONTO)
         self.assertIn("toronto_bikeshare_2027.zip", download.ON_REQUEST)
-        res_early_2027 = {"bikeshare-ridership-2026.zip": "https://example.test/2026.zip"}
+        res_early = {"bikeshare-ridership-2026.zip": "https://example.test/2026.zip"}
         with mock.patch.object(download, "RAW", self.dir), \
-                mock.patch.object(download, "ckan_resources", return_value=res_early_2027), \
-                mock.patch.object(download.time, "localtime", return_value=mock.Mock(tm_year=2027)):
+                mock.patch.object(download, "ckan_resources", return_value=res_early), \
+                mock.patch.object(download, "current_year", return_value=2027):
+            # Both fresh=True (scheduled refresh) and fresh=False (make bikeshare) wait cleanly.
             self.assertEqual(quiet(download.toronto_file, "toronto_bikeshare_2027.zip", fresh=True), (True, ""))
-            # A prior year missing, or a renamed resource pattern, still stops the run.
+            self.assertEqual(quiet(download.toronto_file, "toronto_bikeshare_2027.zip", fresh=False), (True, ""))
             ok, _ = quiet(download.toronto_file, "toronto_bikeshare_2025.zip", fresh=True)
             self.assertFalse(ok)
+        res_renamed = {"Some New Name 2026.zip": "https://example.test/x"}
         with mock.patch.object(download, "RAW", self.dir), \
-                mock.patch.object(download, "ckan_resources", return_value={"Some New Name 2026.zip": "https://example.test/x"}), \
-                mock.patch.object(download.time, "localtime", return_value=mock.Mock(tm_year=2027)):
+                mock.patch.object(download, "ckan_resources", return_value=res_renamed), \
+                mock.patch.object(download, "current_year", return_value=2027):
             ok, _ = quiet(download.toronto_file, "toronto_bikeshare_2027.zip", fresh=True)
             self.assertFalse(ok)
 
-    def test_bike_years_keeps_prior_year_through_april_and_until_december_is_committed(self):
+    def test_ckan_resources_keeps_first_url_when_name_repeats(self):
+        payload = b'{"result":{"resources":[{"name":"dup.csv","url":"https://a"},{"name":"dup.csv","url":"https://b"}]}}'
+        fake_resp = contextlib.nullcontext(io.BytesIO(payload))
+        with mock.patch.object(download.urllib.request, "urlopen", return_value=fake_resp):
+            self.assertEqual(download.ckan_resources("pkg"), {"dup.csv": "https://a"})
+
+    def test_bike_years_keeps_incomplete_prior_years_and_handles_missing_csv(self):
         import datetime as dt
         import data_refresh
 
+        absent = self.dir / "absent.csv"
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 2, 18), absent), [2026, 2027])
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 6, 18), absent), [2027])
+
         cm = self.dir / "city_month.csv"
-        cm.write_text("month,trips\n2025-12,100\n2026-09,200\n")
+        months_2025 = [f"2025-{m:02d},100" for m in range(1, 13)]
+        months_2026_to_09 = [f"2026-{m:02d},200" for m in range(1, 10)]
+        cm.write_text("month,trips\n" + "\n".join(months_2025 + months_2026_to_09) + "\n")
         self.assertEqual(data_refresh.bike_years(dt.date(2026, 12, 18), cm), [2026])
         self.assertEqual(data_refresh.bike_years(dt.date(2027, 1, 18), cm), [2026, 2027])
-        self.assertEqual(data_refresh.bike_years(dt.date(2027, 4, 18), cm), [2026, 2027])
-        # Even in May, if 2026-12 hasn't landed yet, 2026 stays in the refresh list.
-        self.assertEqual(data_refresh.bike_years(dt.date(2027, 5, 18), cm), [2026, 2027])
-        cm.write_text("month,trips\n2025-12,100\n2026-12,200\n2027-03,300\n")
-        self.assertEqual(data_refresh.bike_years(dt.date(2027, 5, 18), cm), [2027])
+        # Even in June 2027, if 2026 is missing any month (e.g. Oct-Dec), 2026 stays in the list.
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 6, 18), cm), [2026, 2027])
+
+        months_2026_full = [f"2026-{m:02d},200" for m in range(1, 13)]
+        cm.write_text("month,trips\n" + "\n".join(months_2025 + months_2026_full + ["2027-03,300"]) + "\n")
+        self.assertEqual(data_refresh.bike_years(dt.date(2027, 6, 18), cm), [2027])
+
+    def test_bikeshare_allows_gap_in_read_year_but_stops_on_unread_year_gap(self):
+        import bikeshare
+        import pandas as pd
+
+        city = pd.DataFrame({"month": ["2026-11", "2027-01"], "trips": [100, 120], "member": [80, 90],
+                             "casual": [20, 30], "round": [2, 3], "ebike": [10, 12], "modelled": [100, 120], "minutes": [9, 9]})
+        station = pd.DataFrame({"month": ["2026-11", "2027-01"], "station": [7000, 7000],
+                                "starts": [100, 120], "ends": [100, 120], "member": [80, 90], "casual": [20, 30]})
+        profile = pd.DataFrame({"year": [2026, 2027], "weekend": [0, 0], "hour": [8, 8],
+                                "member": [10, 12], "casual": [2, 3], "days": [20, 20]})
+        prev = pd.DataFrame({"station": [7000], "name": ["Bay / King"], "lat": [43.65], "lon": [-79.38],
+                             "capacity": [20], "listed": ["2026-11-01"], "by": ["list"]})
+        # 2026 wasn't read: must stop rather than report a false gap.
+        with mock.patch.object(bikeshare, "OUT", self.dir):
+            with self.assertRaises(SystemExit) as stop:
+                quiet(bikeshare.stations, city, station, profile, prev, {}, {2027: mock.Mock(short=0, unread=0)}, [], 0)
+            self.assertIn("2026-12", str(stop.exception))
+
+        # Both 2026 and 2027 were read from source zips and 2026-12 genuinely isn't there: keep the gap.
+        read_both = {2026: mock.Mock(short=0, unread=0), 2027: mock.Mock(short=0, unread=0)}
+        empty_live = pd.DataFrame(columns=["station", "name", "lat", "lon", "capacity", "listed"])
+        with mock.patch.object(bikeshare, "OUT", self.dir), \
+                mock.patch.object(bikeshare, "live_stations", return_value=empty_live), \
+                mock.patch.object(bikeshare, "by_intersection", return_value=pd.DataFrame(columns=["lat", "lon"])), \
+                mock.patch.object(bikeshare, "neighbourhood", return_value=pd.Series([1], index=[0], dtype="Int64")):
+            rc = quiet(bikeshare.stations, city, station, profile, prev, {}, read_both, [], 0)
+        self.assertEqual(rc, 0)
+        manifest = json.loads((self.dir / "manifest.json").read_text())
+        self.assertEqual(manifest["missing_months"], ["2026-12"])
 
 
 if __name__ == "__main__":

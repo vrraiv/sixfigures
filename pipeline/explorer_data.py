@@ -297,7 +297,8 @@ def transport(b: Book):
     pop = pd.Series(t["pop"], dtype=float)
     months = t["nb"]["months"]
     starts = pd.DataFrame(t["nb"]["starts"], index=months)
-    years = [y for y in sorted({int(m[:4]) for m in months}) if sum(m.startswith(str(y)) for m in months) == 12]
+    known = set(starts.index[starts.notna().any(axis=1)])
+    years = [y for y in sorted({int(m[:4]) for m in known}) if sum(f"{y}-{mo:02d}" in known for mo in range(1, 13)) == 12]
     by_year = [starts[starts.index.str.startswith(str(y))].sum() for y in years]
     served = [int((s > 0).sum()) for s in by_year]
     # no trip started in the year: no station then, and no figure (see the docstring)

@@ -36,9 +36,10 @@ The parts (each downloads its inputs, then rebuilds its committed outputs):
            they are), and its tree points from aerial LiDAR, replaced quarterly
            (tree_points.py; one extraction dated 2021 so far, so nothing new until the
            City issues another). Canopy and the Landsat summers stay manual
-  transport  Bike Share's trips for the current year (and last year's until April,
-           whose final months arrive late), the ride-hail summary, the subway delay
-           file, the bicycle counters and the TTC's schedule (bikeshare.py for those
+  transport  Bike Share's trips for the current year, last year's through April (whose
+           final months arrive 6 to 10 weeks into the new year), and any earlier year
+           still missing a month in city_month.csv; plus the ride-hail summary, the subway
+           delay file, the bicycle counters and the TTC's schedule (bikeshare.py for those
            years, transport.py, ttc.py: a new schedule period adds a period to
            pipeline/ttc/service.csv)
 
@@ -75,15 +76,21 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 PY = sys.executable
 
-# Bike Share's file for a year is finished early in the next: until May (and whenever an
-# earlier year's December isn't in city_month.csv yet), read from that year on.
+# Bike Share's file for a year is finished early in the next: read last year's through April,
+# and keep reading any prior year that doesn't yet have all 12 months in city_month.csv so a
+# late or never-published month in an earlier year is never overlooked when a new year starts.
 def bike_years(today: dt.date, city_month: Path = HERE / "bikeshare" / "city_month.csv") -> list[int]:
-    start = today.year - 1 if today.month <= 4 else today.year
+    years = {today.year}
+    if today.month <= 4:
+        years.add(today.year - 1)
     if city_month.exists():
         months = set(pd.read_csv(city_month, usecols=["month"]).month)
-        while start > 2017 and f"{start - 1}-12" not in months:
-            start -= 1
-    return list(range(start, today.year + 1))
+        if months:
+            first_y = int(min(months)[:4])
+            for y in range(first_y, today.year):
+                if sum(f"{y}-{m:02d}" in months for m in range(1, 13)) < 12:
+                    years.add(y)
+    return sorted(y for y in years if y >= 2017)
 
 
 _TODAY = dt.date.today()

@@ -176,8 +176,8 @@ const TT = T.ttc;
 const sumModes = (w) => w.bus.map((v, i) => v + w.streetcar[i] + w.subway[i]);
 const fmtDate = (iso) => { const d = new Date(`${iso}T12:00`); return `${d.getDate()} ${LONG[d.getMonth()]} ${d.getFullYear()}`; };
 const feedLabel = (k) => `${MON[+TT.feeds[k].slice(5, 7) - 1]} ${TT.feeds[k].slice(0, 4)}`;
-const NBM = NB.months, YEARS = [...new Set(NBM.map((m) => +m.slice(0, 4)))];
-const monthsOf = (y, mo) => NBM.map((m, k) => [m, k]).filter(([m]) => +m.slice(0, 4) === y && (!mo || +m.slice(5) === mo)).map(([, k]) => k);
+const NBM = NB.months, YEARS = [...new Set(NBM.filter((_, k) => NB.starts[k].some((v) => v != null)).map((m) => +m.slice(0, 4)))];
+const monthsOf = (y, mo) => NBM.map((m, k) => [m, k]).filter(([m, k]) => NB.starts[k].some((v) => v != null) && +m.slice(0, 4) === y && (!mo || +m.slice(5) === mo)).map(([, k]) => k);
 const partial = (y) => monthsOf(y, 0).length < 12;
 const total = (rows, ks) => nbhd.map((_, i) => ks.reduce((a, k) => a + rows[k][i], 0));
 const M = {
@@ -378,7 +378,7 @@ function renderOne() {
   }
   const starts = NBM.map((_, k) => NB.starts[k][i]), ends = NBM.map((_, k) => NB.ends[k][i]);
   const city = NBM.map((m) => B.trips[B.months.indexOf(m)]);
-  const share = starts.map((v, k) => (v / city[k]) * 100);
+  const share = starts.map((v, k) => (v != null && city[k] ? (v / city[k]) * 100 : null));
   const here = T.stations.filter((d) => d.nb === i).sort((a, b) => b.starts - a.starts);
   $("one-lede").innerHTML = `<b>${escapeHTML(nbhd[i].name)}</b>: ${NB.stations[i] ? `${NB.stations[i]} station${NB.stations[i] === 1 ? "" : "s"} and ${fmtN(NB.docks[i])} docks today` : "no station today"}, ${fmtN(T.pop[i])} residents (2021 Census).${ttcLine(i)}`;
   $("one").innerHTML = panel("Trips started and ended", chart({ labels: NBM.map(ml), fmt: fmtBig, tipLabel: (_, k) => mlLong(NBM[k]),
