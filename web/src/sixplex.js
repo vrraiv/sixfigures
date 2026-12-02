@@ -169,7 +169,7 @@ function renderEstimate() {
       <li><b>Heading for.</b> Each quarter, the sixteen wards' actual homes times the standing the eight were heading for: ${fmtN(H.expected)} homes over ${after}.</li>
       <li><b>The estimate.</b> They had ${fmtN(H.t1)}: ${signed(H.extra)} homes, or ${more(H.ratio)} than they were heading for.</li>
     </ol>
-    <p><b>The fade is an assumption.</b> Nothing in this data says how quickly a catch-up runs out, so the halving every ${halfLife} is a choice, not a measurement (a companion study of <a href="/experiments/fourplex/">May 2023's fourplex by-law</a> finds proposals on newly unlocked suburban lots still rising in levels, while differences against multi-unit zones are too noisy to pin a half-life down). What it does to the answer:</p>
+    <p><b>The fade is an assumption.</b> Nothing in this data says how quickly a catch-up runs out, so the halving every ${halfLife} is a choice, not a measurement (a companion study of <a href="/experiments/fourplex/">May 2023's fourplex by-law</a> checks that suburban ramp against the zoning map, and leaves the half-life open). What it does to the answer:</p>
     <div class="tbl-wrap"><table class="tbl fc-wrap"><thead><tr><th class="txt">If the ${catching ? "catch-up" : "drift"} had</th><th>Heading for</th><th>Difference</th><th class="txt"></th></tr></thead><tbody>
       ${row("never slowed", F.full, "The most the method gives, and it grows with every quarter added")}
       ${row(`faded, halving every ${halfLife}`, H, "<b>The estimate</b>")}

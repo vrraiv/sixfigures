@@ -10,7 +10,7 @@ import { buildToc, nbMap } from "./nbtools.js";
 const D = await loadJSON(`/fourplex.json?v=${__FOURPLEX_VERSION__}`).catch(loadFailed);
 const BYLAW_474 = `<a href="https://www.toronto.ca/legdocs/bylaws/2023/law0474.pdf">By-law 474-2023</a>`;
 const BYLAW_654 = `<a href="https://www.toronto.ca/legdocs/bylaws/2025/law0654.pdf">By-law 654-2025</a>`;
-const LIGHT = COLORS[1], BLUE = COLORS[3], DARK = COLORS[5], ORANGE = "#c2410c", MUTED = "#8a8a84";
+const LIGHT = COLORS[1], BLUE = COLORS[3], DARK = COLORS[5], ORANGE = "#c2410c";
 
 const Q = D.quarters, [P0, P1] = D.pre, TR = D.transition, [A0, A1] = D.post, [F0, F1] = D.full_post;
 const H = D.headline, Z = D.zones, L = D.lots, CU = D.catchup;
@@ -60,7 +60,7 @@ function renderAnswer() {
   $("answer").innerHTML = `<p class="sx-head">Builders used the new rule on newly unlocked detached-house lots on a large scale (${fmtN(H.unlocked_t1)} homes in the first two whole years after the by-law, up from ${fmtN(H.unlocked_t0)} in the two years before, and ${fmtN(unlFull)} over the ${word(nFull)} quarters from ${Q[F0]} to ${Q[F1]}), while our baseline comparison failed its own tests and cannot say how many are extra citywide.</p>
     <p>In May 2023 Toronto allowed duplexes, triplexes and fourplexes across every low-rise residential zone (${BYLAW_474}). On the ${fmtN(L.unlocked_lots_in_toronto)} house lots where multiplexes had been prohibited (detached <code>RD</code>, semi-detached <code>RS</code> and townhouse <code>RT</code> zones), builders went from proposing <b>${fmtN(H.unlocked_t0)} multiplex homes</b> over ${before} (${word(nPre)} quarters) to <b>${fmtN(H.unlocked_t1)} over ${after}</b> (${word(nPost)} quarters, ${unlMult} times as many), and another <b>${fmtN(unlFull - H.unlocked_t1)} over ${lateWindow}</b> (${word(nLate)} quarters).</p>
     <p>Before computing any result, we set up a comparison across Toronto's ${studyNbhds.length} low-rise residential neighbourhoods, using <code>R</code> and <code>RM</code> zones (where multiplexes were already a listed building type) as the stand-in for what would have happened without unlocking detached lots. That comparison gave <b>${signed(H.extra)} homes</b> (90% range ${signed(H.extra_lo)} to ${signed(H.extra_hi)}) and failed ${failWords} placebo tests. Two things broke the baseline: <code>R</code> and <code>RM</code> were already adding multiplexes faster than detached zones before 2023 (as the early placebo shows), and ${BYLAW_474} also loosened unit and floor-space limits inside <code>R</code> and <code>RM</code> right after provincial Bill 23 waived development charges on second and third units, so builders already working in <code>RM</code> and <code>R</code> surged first (${fmtN(H.allowed_t0)} to ${fmtN(H.allowed_t1)} homes).</p>
-    <p>What the zoning map can show is where the <a href="/experiments/sixplex/">Sixplex zoning</a> page's suburban rise came from: inside the ${word(fourWards.length)} wards left at four homes, most post-2023 multiplex homes sit on newly unlocked detached and semi-detached lots, and on those lots proposals were still rising through ${Q[F1]} (though differences against <code>R</code> and <code>RM</code> are too noisy to pin down a half-life).</p>`;
+    <p>What the zoning map can show is where the <a href="/experiments/sixplex/">Sixplex zoning</a> page's suburban rise came from: inside the ${word(fourWards.length)} wards left at four homes, most post-2023 multiplex homes sit on newly unlocked detached and semi-detached lots${CU.suburban_ramp.unbounded_hi ? `, with no sign of levelling off in levels through ${Q[F1]}` : ""}, while differences against <code>R</code> and <code>RM</code> do not pin down a half-life.</p>`;
 
   const card = (name, v, note) => `<div class="card static"><span class="card-name">${name}</span><span class="card-value">${v}</span><span class="card-delta">${note}</span></div>`;
   $("cards").innerHTML = [
@@ -178,7 +178,7 @@ function renderWhy() {
     <p>Taken literally, ${signed(H.extra)} would mean legalizing fourplexes on detached lots prevented about ${about(H.extra)} homes there, while proposals on those lots rose from ${fmtN(H.unlocked_t0)} to ${fmtN(H.unlocked_t1)}. What failed is the assumption that <code>R</code> and <code>RM</code> show what detached neighbourhoods would have done without the by-law:</p>
     <ul>
       <li><b><code>R</code> and <code>RM</code> were already rising faster before the by-law.</b> Imagining the by-law two years early (${Q[D.pre4[0]]}–2021 Q1 against ${Q[P0]}–${Q[P1]}, before either ${BYLAW_474} or Bill 23) gives a slope of <b>${signedRate(earlyP.slope_10k)}</b> per 10,000 lots (${signed(earlyP.extra)} homes, <i>p</i> = ${fmtP(earlyP.p)}), already about ${earlyShare}% of the headline slope. The other two placebos lean the same way: laneway and garden suites give <b>${signed(suitesP.extra)}</b> (<i>p</i> = ${fmtP(suitesP.p)}, as laneways sit in old-city <code>R</code> areas), and new detached houses give <b>${signed(housesP.extra)}</b> (<i>p</i> = ${fmtP(housesP.p)}, partly from higher interest rates slowing suburban house rebuilds and partly where multiplexes replaced them).</li>
-      <li><b><code>RM</code> surged hardest of any zone, and keeps driving the gap inside the ${word(fourWards.length)} four-home wards.</b> Leaving <code>RM</code> lots and permits out of each neighbourhood shrinks the ${Q[A0]}–${Q[A1]} gap by ${shrinkPct}%, from ${signed(H.extra)} to <b>${signed(rCtrl.extra)} homes</b> (<i>p</i> = ${fmtP(rCtrl.p)}). Conversely, looking across all ${word(nFull)} quarters (${Q[F0]}–${Q[F1]}) inside the ${word(fourWards.length)} wards left at four homes, where <code>RM</code> makes up most of the already-listed stock, gives <b>${signed(fourFull.extra)} homes</b> (${signedRate(fourFull.slope_10k)} per 10,000 lots a quarter): <code>R</code> and <code>RM</code> lots in those wards proposed ${fmt2(CU.by_year.at(-1).four_wards_allowed_10k)} homes per 10,000 lots a quarter over ${lateWindow}, against ${fmt2(CU.by_year.at(-1).four_wards_unlocked_10k)} on unlocked lots.</li>
+      <li><b><code>RM</code> surged hardest of any zone, and keeps driving the gap across suburban neighbourhoods.</b> Leaving <code>RM</code> lots and permits out of each neighbourhood shrinks the ${Q[A0]}–${Q[A1]} gap by ${shrinkPct}%, from ${signed(H.extra)} to <b>${signed(rCtrl.extra)} homes</b> (<i>p</i> = ${fmtP(rCtrl.p)}). Conversely, looking across all ${word(nFull)} quarters (${Q[F0]}–${Q[F1]}) in the neighbourhoods mostly in the ${word(fourWards.length)} four-home wards, where <code>RM</code> makes up most of the already-listed stock, gives <b>${signed(fourFull.extra)} homes</b> (${signedRate(fourFull.slope_10k)} per 10,000 lots a quarter): <code>R</code> and <code>RM</code> lots in those wards proposed ${fmt2(CU.by_year.at(-1).four_wards_allowed_10k)} homes per 10,000 lots a quarter over ${lateWindow}, against ${fmt2(CU.by_year.at(-1).four_wards_unlocked_10k)} on unlocked lots.</li>
       <li><b>Counting 3–4 unit buildings alone after June 2025 overstates catch-up.</b> Through ${Q[F1]}, all 3–6 unit multiplexes citywide give ${signed(fullAll.extra)} homes (${signedRate(fullAll.slope_10k)} per 10,000 lots, <i>p</i> = ${fmtP(fullAll.p)}). Restricting to 3–4 unit buildings narrows that to ${signed(fullSm.extra)} (<i>p</i> = ${fmtP(fullSm.p)}) partly because builders on <code>R</code> and <code>RM</code> lots shifted from 3–4 unit buildings (${fmtN(smallR25Q2)} homes in ${Q[A1]} to ${fmtN(smallRLate)} in ${Q[F1]}) into 5–6 unit buildings (${fmtN(bigR25Q2)} to ${fmtN(bigRLate)}) once sixplexes were allowed downtown.</li>
     </ul>`;
 
@@ -221,13 +221,15 @@ function renderCatchup() {
   const padPre = Array(F0 - from).fill(null);
   const fitBestHomes = [...padPre, ...ramp.fitted_best.map((r) => +(r * L.four_wards_unlocked / 10000).toFixed(1))];
   const fitH4Homes = [...padPre, ...ramp.fitted_h4.map((r) => +(r * L.four_wards_unlocked / 10000).toFixed(1))];
-  const bestLineName = ramp.linear_fits_better ? "Straight-line fit on unlocked lots (no curvature yet)" : `Best saturation fit (${ramp.best_half_life} quarters)`;
+  const bestLineName = ramp.flat_fits_better ? "Flat step on unlocked lots" : ramp.linear_fits_better ? "Straight-line fit on unlocked lots (no curvature yet)" : `Best saturation fit (${ramp.best_half_life} quarters)`;
+  const levelSummary = ramp.unbounded_hi ? "proposals show no levelling off yet in levels" : `unlocked-lot levels fit a half-life around ${ramp.best_half_life ?? ramp.half_life_lo} quarters`;
+  const slopeOpen = CU.four_wards_slope.unbounded_lo && CU.four_wards_slope.unbounded_hi;
 
-  $("catchup-lede").innerHTML = `<p>We chose this experiment first because the <a href="/experiments/sixplex/">Sixplex zoning</a> page rests on an assumption about the suburbs. Before Toronto allowed sixplexes in eight downtown wards in June 2025 (${BYLAW_654}), the sixteen four-home wards were gaining on the eight by about 10% a quarter; the Sixplex headline assumes that relative drift halves its pace every four quarters from June 2025.</p>
+  $("catchup-lede").innerHTML = `<p>We chose this experiment first because the <a href="/experiments/sixplex/">Sixplex zoning</a> page rests on an assumption about the suburbs. Before Toronto allowed sixplexes in eight downtown wards in June 2025 (${BYLAW_654}), the sixteen four-home wards were already gaining on the eight; the Sixplex headline assumes that relative drift halves its pace every four quarters from June 2025.</p>
     <p>Looking inside <b>those ${word(fourWards.length)} four-home wards</b> (where sixplex zoning never applied) separates what the data show clearly from what remains uncertain:</p>
     <ol class="sx-steps">
       <li><b>Most of the sixteen wards' multiplex homes sit on newly unlocked lots.</b> Of the ${fmtN(tot16Full)} Chapter 10 multiplex homes proposed in the ${word(fourWards.length)} wards from ${Q[F0]} to ${Q[F1]}, <b>${fmtN(unl16Full)} (${unlShare16}%)</b> are on <code>RD</code>, <code>RS</code> and <code>RT</code> lots that prohibited multiplexes before May 2023 (up from ${fmtN(unl16Pre)} over ${before}).</li>
-      <li><b>In levels on unlocked lots, proposals have not levelled off yet; in differences against <code>R</code> and <code>RM</code>, a half-life is not pinned down.</b> On unlocked lots in the ${word(fourWards.length)} wards, proposals averaged <b>${fmt1(yr[0].four_wards_unlocked_q)}</b> homes a quarter before the by-law, <b>${fmt1(yr[1].four_wards_unlocked_q)}</b> in Year 1, <b>${fmt1(yr[2].four_wards_unlocked_q)}</b> in Year 2, and <b>${fmt1(yr.at(-1).four_wards_unlocked_q)}</b> over ${lateWindow}, while <code>R</code> and <code>RM</code> lots in those wards ran between ${fmtN(rrmMin)} and ${fmtN(rrmMax)} homes a quarter from 2024 Q1 on.</li>
+      <li><b>On unlocked lots, ${levelSummary}; in differences against <code>R</code> and <code>RM</code>, ${slopeOpen ? "a half-life is not pinned down" : "the range stays wide"}.</b> On unlocked lots in the ${word(fourWards.length)} wards, proposals averaged <b>${fmt1(yr[0].four_wards_unlocked_q)}</b> homes a quarter before the by-law, <b>${fmt1(yr[1].four_wards_unlocked_q)}</b> in Year 1, <b>${fmt1(yr[2].four_wards_unlocked_q)}</b> in Year 2, and <b>${fmt1(yr.at(-1).four_wards_unlocked_q)}</b> over ${lateWindow}, while <code>R</code> and <code>RM</code> lots in those wards ran between ${fmtN(rrmMin)} and ${fmtN(rrmMax)} homes a quarter from 2024 Q1 on.</li>
     </ol>`;
 
   $("catchup-fig").innerHTML = `<h3 class="sub-h">Inside the ${word(fourWards.length)} four-home wards: homes proposed by quarter</h3>`
@@ -254,18 +256,24 @@ function renderCatchup() {
     + `<figcaption>Chapter 10 multiplex homes proposed in the ${word(fourWards.length)} wards left at four units. Curves are fitted by least squares from ${Q[F0]} to ${Q[F1]}; the last two quarters (${fmtN(Z.four_wards_unlocked_plex[F1 - 1])} and ${fmtN(Z.four_wards_unlocked_plex[F1])} unlocked-lot homes) carry much of the level fit.</figcaption>`;
 
   const fitRow = (label, cf) => {
-    const range = cf.half_life_hi == null ? `${cf.half_life_lo} quarters or longer` : `${cf.half_life_lo} to ${cf.half_life_hi} quarters`;
-    const best = cf.linear_fits_better ? "Straight line (no curvature)" : `${cf.best_half_life} quarters`;
+    const range = cf.unbounded_lo && cf.unbounded_hi ? "Not pinned down"
+      : cf.unbounded_lo ? `Up to ${cf.half_life_hi} quarters`
+      : cf.unbounded_hi ? `${cf.half_life_lo} quarters or longer`
+      : `${cf.half_life_lo} to ${cf.half_life_hi} quarters`;
+    const best = cf.flat_fits_better ? "Instant step"
+      : cf.linear_fits_better ? "Straight line (no curvature)"
+      : `${cf.best_half_life} quarters`;
     return `<tr><th>${label}</th><td>${best}</td><td>${range}</td><td class="txt">${cf.h4_in_range ? "Inside range" : "Fits worse"}</td><td class="txt">${cf.flat_in_range ? "Inside range" : "Fits worse"}</td></tr>`;
   };
+  const bothSlopesAccept = CU.four_wards_slope.h4_in_range && CU.four_wards_slope.flat_in_range && CU.plex_slope.h4_in_range && CU.plex_slope.flat_in_range;
 
   $("catchup-after").innerHTML = `<p>Sixplex models the log ratio of the eight downtown wards to the sixteen from ${Q[A1]} onward, whereas the curves here fit levels or per-lot neighbourhood slopes from ${Q[F0]}. Across all three series tested from ${Q[F0]} to ${Q[F1]}, the results differ by whether <code>R</code> and <code>RM</code> are subtracted:</p>
     <div class="tbl-wrap"><table class="tbl fc-wrap"><thead><tr><th class="txt">Series (${Q[F0]}–${Q[F1]})</th><th>Best fit</th><th>90% F-contour</th><th class="txt">4-quarter half-life</th><th class="txt">Instant step</th></tr></thead><tbody>
       ${fitRow(`Unlocked-lot rate in the ${fourWards.length} four-home wards`, CU.suburban_ramp)}
-      ${fitRow(`Neighbourhood slope inside the ${fourWards.length} four-home wards`, CU.four_wards_slope)}
+      ${fitRow(`Neighbourhood slope (neighbourhoods mostly in the ${fourWards.length} wards)`, CU.four_wards_slope)}
       ${fitRow("Citywide neighbourhood slope (all 3–6 unit homes)", CU.plex_slope)}
     </tbody></table></div>
-    <p>${ramp.h4_in_range ? "Even on unlocked suburban levels, a four-quarter half-life sits within the 90% contour." : "On unlocked suburban levels, proposals show no levelling off yet and a four-quarter half-life from May 2023 fits worse (driven largely by the last two quarters); on neighbourhood slopes against R and RM, both a four-quarter half-life and an instant step sit inside the range."} That suggests the suburban detached-lot ramp has not finished, while leaving Sixplex's post-June-2025 half-life an assumption rather than a settled number.</p>`;
+    <p>${ramp.h4_in_range ? "Even on unlocked suburban levels, a four-quarter half-life sits within the 90% contour" : "On unlocked suburban levels, a four-quarter half-life from May 2023 fits worse than a continuing climb (driven largely by the last two quarters)"}; ${bothSlopesAccept ? "on both neighbourhood-slope series against R and RM, both a four-quarter half-life and an instant step sit inside the range" : "the neighbourhood-slope series remain wide"}. Sixplex's post-June-2025 half-life therefore remains an assumption rather than a settled number.</p>`;
 }
 
 // ---- 6. What this can't tell you ------------------------------------------------------------------------------
@@ -294,7 +302,7 @@ function renderAppendix() {
       labels: cut(Q),
       lines: [
         { name: `All ${studyNbhds.length} residential neighbourhoods`, color: BLUE, values: cut(D.by_quarter.slope_plex_10k) },
-        { name: `Inside the ${fourWards.length} four-home wards`, color: ORANGE, dash: true, values: cut(D.by_quarter.slope_four_wards_10k) },
+        { name: `Neighbourhoods mostly in the ${fourWards.length} four-home wards`, color: ORANGE, dash: true, values: cut(D.by_quarter.slope_four_wards_10k) },
       ],
       fmt: signedRate,
       marks,
@@ -302,9 +310,9 @@ function renderAppendix() {
     })
     + key([
       [`All ${studyNbhds.length} neighbourhoods (all 3–6 unit multiplexes)`, BLUE, "line"],
-      [`Inside the ${fourWards.length} four-home wards (no sixplex rule)`, ORANGE, "line"],
+      [`Neighbourhoods mostly in the ${fourWards.length} four-home wards (no sixplex rule)`, ORANGE, "line"],
     ])
-    + `<figcaption>A negative value means 0%-unlocked (R/RM) neighbourhoods proposed more homes per 10,000 lots that quarter than 100%-unlocked (RD/RS/RT) neighbourhoods. Both series dip sharply in 2024 when RM and R surged first; inside the ${fourWards.length} four-home wards the slope stays negative through ${Q[F1]} because RM outpaces RD per parcel.</figcaption></figure>`;
+    + `<figcaption>A negative value means 0%-unlocked (R/RM) neighbourhoods proposed more homes per 10,000 lots that quarter than 100%-unlocked (RD/RS/RT) neighbourhoods. Both series dip sharply in 2024 when RM and R surged first${D.by_quarter.slope_four_wards_10k.slice(A1 + 1, F1 + 1).every((v) => v < 0) ? `; in the four-home wards' neighbourhoods the slope stays below zero through ${Q[F1]} as RM outpaces RD per parcel` : ""}.</figcaption></figure>`;
 
   const pNames = {
     yearearly: `A by-law imagined two years early (${Q[D.pre4[0]]}–2021 Q1 vs ${Q[P0]}–${Q[P1]})`,
@@ -330,7 +338,7 @@ function renderAppendix() {
     rd_only: "Only RD (detached) counted as unlocked",
     r_control: "Dropping RM lots and RM permits in each neighbourhood",
     lots_r_control: "Direct lot-level split of RD/RS/RT against R only (no RM)",
-    four_wards_full: `Through ${Q[F1]}, inside the ${fourWards.length} four-home wards only`,
+    four_wards_full: `Through ${Q[F1]}, neighbourhoods mostly in the ${fourWards.length} four-home wards`,
     full_all: `Through ${Q[F1]}, all 3–6 unit multiplex homes citywide`,
     full_small: `Through ${Q[F1]}, 3–4 unit buildings (includes 4-to-6-unit shift)`,
     pre4yr: `Four years before (${Q[D.pre4[0]]}–${Q[P1]}) instead of two`,
@@ -351,7 +359,7 @@ function renderAppendix() {
       return { name: CHECK_LABELS[k], s: c.slope_10k, lo: c.slope_lo_10k, hi: c.slope_hi_10k, extra: c.extra };
     }),
     { name: "Leaving out any one neighbourhood", lo: D.leave_nbhd.min.slope_10k, hi: D.leave_nbhd.max.slope_10k, span: true, spanExtra: `${signed(D.leave_nbhd.min.extra)} to ${signed(D.leave_nbhd.max.extra)}` },
-    { name: "Leaving out all neighbourhoods in any one ward", lo: Math.min(...lwSlopes), hi: Math.max(...lwSlopes), span: true, spanExtra: `${signed(Math.min(...lwExtras))} to ${signed(Math.max(...lwExtras))}` },
+    { name: "Leaving out neighbourhoods mostly in any one ward", lo: Math.min(...lwSlopes), hi: Math.max(...lwSlopes), span: true, spanExtra: `${signed(Math.min(...lwExtras))} to ${signed(Math.max(...lwExtras))}` },
     { group: "Time window" },
     ...["four_wards_full", "full_all", "full_small", "pre4yr", "include_q2"].map((k) => {
       const c = check(k);

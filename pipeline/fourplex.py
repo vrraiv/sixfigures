@@ -1,8 +1,8 @@
 """Homes proposed in multiplex projects and residential lots by zone, neighbourhood and ward:
 the Fourplex experiment's tables.
 
-    python pipeline/fourplex.py             # rebuild lot tables and monthly permit series
-    python pipeline/fourplex.py --refresh   # recount permit series, keeping lot tables fixed
+    python pipeline/fourplex.py                  # recount permit series (keeps locked lot tables if present)
+    python pipeline/fourplex.py --recount-lots   # rebuild neighbourhoods.csv and wards.csv from scratch
 
 Reads pipeline/multiplex/projects.csv (multiplex.py: the Housing page's list of
 houseplex projects of three to six units), the City's building permit files (for
@@ -26,9 +26,10 @@ web/public/insights.json, and writes pipeline/fourplex/:
   manifest.json       retrieval dates, months covered, lot and project placement
                       rates, and how first applications were dated
 
-With `--refresh` (used by data_refresh.py's monthly multiplex run), existing
-neighbourhoods.csv and wards.csv are kept fixed as of the design date so that
-monthly address-file updates do not drift the baseline lot counts or doses.
+With existing neighbourhoods.csv and wards.csv on disk, a plain run (or `--refresh`)
+keeps those baseline lot tables and lot metadata fixed as of `lots_fixed` so that
+address-file updates do not drift the baseline denominators; pass `--recount-lots`
+to recompute them from current address points and zoning polygons.
 
 On 10-12 May 2023 City Council amended Zoning By-law 569-2013 (By-law 474-2023,
 with Official Plan Amendment 649, By-law 473-2023) to allow duplexes, triplexes
@@ -331,7 +332,9 @@ def build_tables(p: pd.DataFrame, rows: pd.DataFrame, app_loc_src: pd.DataFrame,
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh", action="store_true",
-                    help="recount permit series while keeping existing neighbourhoods.csv and wards.csv fixed")
+                    help="recount permit series while keeping existing lot tables fixed (default when present)")
+    ap.add_argument("--recount-lots", action="store_true",
+                    help="recompute neighbourhoods.csv and wards.csv from current address points and zoning")
     args = ap.parse_args()
 
     need = [S.PROJECTS, S.PROJECTS_MANIFEST, *(RAW / n for n in S.P.FILES.values()), ADDRESSES, ZONING, WARDS, INSIGHTS]
@@ -344,20 +347,20 @@ def main() -> int:
     print("Loading address points and Zoning By-law 569-2013 polygons...")
     by_id, by_addr, land, lot_info = load_addresses_and_zones()
 
-    nb_file, w_file = OUT / "neighbourhoods.csv", OUT / "wards.csv"
-    if args.refresh and nb_file.exists() and w_file.exists():
+    nb_file, w_file, m_file = OUT / "neighbourhoods.csv", OUT / "wards.csv", OUT / "manifest.json"
+    keep_existing_lots = not args.recount_lots and nb_file.exists() and w_file.exists()
+    prev_manifest = json.loads(m_file.read_text(encoding="utf-8")) if keep_existing_lots and m_file.exists() else {}
+    if keep_existing_lots:
         nb = pd.read_csv(nb_file, dtype={"ward": str})
         wards = pd.read_csv(w_file, dtype={"ward": str})
         if len(nb) != 158 or len(wards) != 25 or "ward" not in nb.columns:
-            sys.exit("existing neighbourhoods.csv or wards.csv has an unexpected layout; run without --refresh")
-        # Keep lot_info aligned with the frozen baseline tables
-        lot_info = {
-            **lot_info,
+            sys.exit("existing neighbourhoods.csv or wards.csv has an unexpected layout; run with --recount-lots")
+        lot_info = prev_manifest.get("lots", lot_info) | {
             "land_lots_in_toronto": int(nb.land_lots.sum()),
             "ch10_lots_in_toronto": int(nb.ch10_lots.sum()),
             "unlocked_lots_in_toronto": int(nb.unlocked_lots.sum()),
         }
-        print("Keeping existing neighbourhoods.csv and wards.csv (--refresh).")
+        print("Keeping locked neighbourhoods.csv and wards.csv (pass --recount-lots to recompute).")
     else:
         nb, wards = area_tables(land)
 
@@ -377,16 +380,14 @@ def main() -> int:
     by_zone, by_nbhd, by_ward, counts = build_tables(p, rows, app_loc_src, by_id, by_addr, months)
 
     OUT.mkdir(exist_ok=True)
-    if not (args.refresh and nb_file.exists() and w_file.exists()):
+    if not keep_existing_lots:
         nb.to_csv(nb_file, index=False, lineterminator="\n")
         wards.to_csv(w_file, index=False, lineterminator="\n")
     by_zone.to_csv(OUT / "by_zone_month.csv", index=False, lineterminator="\n")
     by_nbhd.to_csv(OUT / "by_nbhd_month.csv", index=False, lineterminator="\n")
     by_ward.to_csv(OUT / "by_ward_month.csv", index=False, lineterminator="\n")
 
-    prev_lots_date = None
-    if args.refresh and (OUT / "manifest.json").exists():
-        prev_lots_date = json.loads((OUT / "manifest.json").read_text(encoding="utf-8")).get("lots_fixed")
+    prev_lots_date = prev_manifest.get("lots_fixed") if keep_existing_lots else None
     manifest = {
         "retrieved": dt.date.today().isoformat(),
         "projects_retrieved": source["retrieved"],

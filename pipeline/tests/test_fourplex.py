@@ -118,6 +118,13 @@ class FourplexModel(unittest.TestCase):
         self.assertTrue(fit_lin["linear_fits_better"])
         self.assertIsNone(fit_lin["steady_gain_10k"])
 
+        # Instant step: flat_fits_better is True and best_half_life is None
+        flat_gaps = np.full_like(t, pre_gap + 5.0)
+        fit_flat = model.fit_catchup_halflife(pre_gap, flat_gaps)
+        self.assertTrue(fit_flat["flat_fits_better"])
+        self.assertIsNone(fit_flat["best_half_life"])
+        self.assertTrue(fit_flat["unbounded_lo"])
+
 
 if __name__ == "__main__":
     unittest.main()

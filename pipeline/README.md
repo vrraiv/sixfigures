@@ -442,9 +442,10 @@ neighbourhoods (`places.py`) and in Chapter 10 low-rise residential zones of Zon
 569-2013 (`toronto_zoning_4326.gpkg`: `RD`, `RS`, `RT`, `RM`, `R`, or `other`), and counts
 multiplex homes (on `multiplex.py`'s list, dated as `sixplex.py` does) and the two placebo
 series from January 2019 in `pipeline/fourplex/` (committed). `make fourplex` runs
-`pipeline/fourplex_insights.py`, whose docstring records the design fixed on 1 December 2026
-before computing any result, and writes `web/public/fourplex.json`. The `multiplex` part of
-`data_refresh.py` runs both after `multiplex.py` and `sixplex.py`.
+`pipeline/fourplex_insights.py`, whose docstring records the design chosen in the working
+session on 1 December 2026 before computing any result (committed together with the results),
+and writes `web/public/fourplex.json`. The `multiplex` part of `data_refresh.py` runs both
+after `multiplex.py` and `sixplex.py`.
 
 - **Why `ZN_ZONE`, not `UNITS`.** `Zoning Area - 4326.gpkg` reflects post-2023 rules: `RM`
   polygons whose earlier `u2` or `u3` unit caps were raised to four by By-law 474-2023 now

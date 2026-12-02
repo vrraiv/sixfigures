@@ -276,19 +276,25 @@ def fit_catchup_halflife(pre_gap: float, post_gaps: np.ndarray) -> dict:
     plausible = hs[sses <= thresh]
     h_lo = float(plausible.min()) if len(plausible) else best_h
     h_hi = float(plausible.max()) if len(plausible) else best_h
+    unbounded_lo = bool(h_lo <= hs[0] + 1e-6 or flat_sse <= thresh)
     unbounded_hi = bool(h_hi >= hs[-1] - 1e-6 or lin_sse <= thresh)
 
     def curve(h: float, gain: float) -> list[float]:
         return [round(float(pre_gap + gain * (1.0 - 0.5 ** (tk / h))), 3) for tk in t]
 
+    flat_best = bool(flat_sse <= best_sse and flat_sse <= lin_sse)
+    lin_best = bool(lin_sse <= best_sse and not flat_best)
+
     return {
         "pre_gap_10k": round(pre_gap, 3),
-        "best_half_life": None if lin_sse < best_sse else round(best_h, 2),
-        "half_life_lo": round(h_lo, 2),
+        "best_half_life": None if (flat_best or lin_best) else round(best_h, 2),
+        "half_life_lo": None if unbounded_lo else round(h_lo, 2),
         "half_life_hi": None if unbounded_hi else round(h_hi, 2),
+        "unbounded_lo": unbounded_lo,
         "unbounded_hi": unbounded_hi,
-        "linear_fits_better": bool(lin_sse <= best_sse),
-        "steady_gain_10k": None if unbounded_hi else round(best_gain, 3),
+        "flat_fits_better": flat_best,
+        "linear_fits_better": lin_best,
+        "steady_gain_10k": None if unbounded_hi else round(flat_gain if flat_best else best_gain, 3),
         "sse_best": round(best_sse, 4),
         "sse_h4": round(sse4, 4),
         "gain_h4_10k": round(g4, 3),
@@ -297,7 +303,9 @@ def fit_catchup_halflife(pre_gap: float, post_gaps: np.ndarray) -> dict:
         "sse_linear": round(lin_sse, 4),
         "h4_in_range": bool(sse4 <= thresh),
         "flat_in_range": bool(flat_sse <= thresh),
-        "fitted_best": [round(float(pre_gap + lin_slope * tk), 3) for tk in t] if lin_sse <= best_sse else curve(best_h, best_gain),
+        "fitted_best": ([round(float(pre_gap + flat_gain), 3)] * len(post_gaps) if flat_best else
+                        [round(float(pre_gap + lin_slope * tk), 3) for tk in t] if lin_best else
+                        curve(best_h, best_gain)),
         "fitted_h4": curve(SIXPLEX_HALF_LIFE, g4),
     }
 
@@ -572,13 +580,9 @@ def main() -> int:
         return slopes
 
     q_slope_plex = quarterly_slopes("plex_homes")
-    q_slope_small = quarterly_slopes("small_homes")
     q_slope_four_w = quarterly_slopes("plex_homes", mask=m_four)
 
-    unl_small_q = zone_series(("RD", "RS", "RT"), "small_homes")
     all_small_q = zone_series(("R", "RM"), "small_homes")
-    unl_small_rate = unl_small_q / U_tot * 10_000.0
-    all_small_rate = all_small_q / A_tot * 10_000.0
 
     # Exact 16-ward lot counts from wards.csv (matching the ward-grouped permit numerators!)
     w_four = w_df[w_df.arm == "four"]
@@ -732,9 +736,7 @@ def main() -> int:
             "unlocked_plex": [int(v) for v in unl_q],
             "allowed_plex": [int(v) for v in all_q],
             "other_plex": [int(v) for v in zone_series(("other",), "plex_homes")],
-            "unlocked_small": [int(v) for v in unl_small_q],
             "allowed_small": [int(v) for v in all_small_q],
-            "unlocked_big": [int(v) for v in zone_series(("RD", "RS", "RT"), "big_homes")],
             "allowed_big": [int(v) for v in zone_series(("R", "RM"), "big_homes")],
             "four_wards_unlocked_plex": [int(v) for v in unl_four_q],
             "four_wards_allowed_plex": [int(v) for v in all_four_q],
@@ -749,7 +751,6 @@ def main() -> int:
         },
         "by_quarter": {
             "slope_plex_10k": q_slope_plex,
-            "slope_small_10k": q_slope_small,
             "slope_four_wards_10k": q_slope_four_w,
         },
         "catchup": {
