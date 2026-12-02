@@ -4,7 +4,7 @@
 // trips are those of the stations inside it.
 import "./style.css";
 import { $, COLORS, DIVERGING, MEASURES as CENSUS, defNote, defTip, defined, escapeHTML, isMoney, ordinal, sign, loadJSON, loadFailed, own } from "./catalogue.js";
-import { chart, fmtR, initPick, initTip, key, lineKey, quantile, rColor, seg, spark, spearman, yearLines } from "./charts.js";
+import { chart, fmtR, initPick, initTip, key, quantile, rColor, seg, spark, spearman, yearLines } from "./charts.js";
 import { buildToc } from "./nbtools.js";
 import { lc } from "./units.js";
 
@@ -95,8 +95,8 @@ function renderMonths() {
     `Trips of a minute or more, by the month they started, ${ml(B.months[0])} to ${ml(B.months.at(-1))}. A casual rider pays by the trip or the day; a member by the year or month. ${splitNote}`),
     panel("Bike Share trips, year by year", chart({ labels: MON, fmt: fmtBig, tipFmt: fmtN, tipLabel: (_, k) => LONG[k], tipReverse: true,
       lines: ys.lines })
-      + lineKey(ys.keyItems),
-    `The same monthly trips on one January-to-December calendar, ${ySpan}, with older years more faded and dashed.${ytdNote}`),
+      + key(ys.keyItems),
+    `The same monthly trips on one January to December calendar, ${ySpan}, with older years more faded and dashed.${ytdNote}`),
     panel("Ride-hail trips a day", chart({ labels: rl, fmt: fmtBig, tipLabel: (_, k) => mlLong(R.months[k]),
       lines: [{ name: "Trips a day", color: DARK, values: rideDaily }] }),
     `Trips with Uber, Lyft and the other licensed companies that started or ended in Toronto, averaged over the month's days, ${ml(R.months[0])} to ${ml(R.months.at(-1))}. Taxis and deliveries are not included.`),

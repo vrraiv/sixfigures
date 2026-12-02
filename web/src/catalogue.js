@@ -111,7 +111,7 @@ export const refYear = (m, y) => (MEASURES[m].dated === "census" ? y : YEARS[y].
 // Never lower-case a whole label.
 export const lc = (s) => (/^[A-Z][A-Z]/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 
-export const narrow = typeof window !== "undefined" ? window.matchMedia("(max-width: 640px)") : { matches: false };
+export const narrow = window.matchMedia("(max-width: 640px)");
 export const $ = (id) => document.getElementById(id);
 export const fmtMoney = (v) => (v == null ? "—" : `$${v.toLocaleString("en-CA")}`);
 export const fmtCount = (v) => (v == null ? "—" : v.toLocaleString("en-CA"));

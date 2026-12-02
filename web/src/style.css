@@ -709,8 +709,8 @@ body.doc { display: block; height: auto; }
 .panel .year-key { margin-top: 4px; }
 .ch-box { position: relative; margin: 6px 0 0 44px; border-left: 1px solid #c9c9c3; border-bottom: 1px solid #c9c9c3; }
 .ch-box svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ch-dot { position: absolute; width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--surface); pointer-events: none; }
-.key-swatch { display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.ch-box .ex-rdot { pointer-events: none; }
+.key-swatch { display: inline-block; margin-right: 6px; vertical-align: -2px; }
 .ch-hit { position: absolute; top: 0; bottom: 0; z-index: 1; }
 .ch-hit:hover { background: rgba(26, 26, 25, 0.06); }
 .ch-zero { position: absolute; left: 0; right: 0; height: 1px; background: #9a9a93; }
