@@ -156,8 +156,9 @@ Then `make trees-page`. Landsat data courtesy of the U.S. Geological Survey.
 Then `make transport-page` (all of it: `make refresh-transport`). The trip files are large
 (1.8 GB for 2017 to 2026), so `make download` leaves them out and `pipeline/bikeshare/`
 keeps their counts by station and month: a refresh reads the current year's file, last
-year's through April, and any earlier year still missing a month (revisions to completed
-older years need a manual re-fetch of those zips).
+year's through April, and any earlier year still missing a month (re-fetching that year's
+90 to 390 MB zip each month until the month lands; revisions to completed older years need
+a manual re-fetch).
 Not on the portal: TTC ridership by route, station or month (the last files end in 2017 to
 2019), which is why transit appears through its schedule and its delays. On the portal and not
 yet used: ride-hail trips by pickup and drop-off ward and hour, traffic counts at
@@ -241,9 +242,11 @@ the daily files well before the 18th, and a revision or a permit issued since th
 also counts as new. For Getting around it fetches Bike Share's file for the current year,
 last year's through April (whose final months arrive 6 to 10 weeks into the new year), and
 any earlier year still missing a month, plus the ride-hail summary, the subway delay file,
-the bicycle counters and the TTC's schedule, recounts them, and rebuilds the page. A new schedule period adds a period to the TTC's service figures,
-so the monthly run is what builds their history. The two explorers are rebuilt after it (Bike Share trips by year and the TTC's service are among their measures); the kinds of neighbourhood are locked, so that never regroups them. A month with nothing
-new opens no pull request.
+the bicycle counters and the TTC's schedule, recounts them, and rebuilds the page. A new
+schedule period adds a period to the TTC's service figures, so the monthly run is what
+builds their history. The two explorers are rebuilt after it (Bike Share trips by year and
+the TTC's service are among their measures); the kinds of neighbourhood are locked, so that
+never regroups them. A month with nothing new opens no pull request.
 
 If a run fails, the Actions tab shows which step: usually a source that was down (rerun
 it) or a check in one of the scripts (a change in a publisher's format, to fix by hand).

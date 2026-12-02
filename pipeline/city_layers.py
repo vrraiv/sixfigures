@@ -323,18 +323,19 @@ def parse_col(f: pd.DataFrame, col: str, src_name: str) -> pd.Series:
 def affordable(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     src = path or FILES["affordable"]
     f = pd.read_csv(src)
-    need = {"Project ID", "Address", "Development Status", "geometry", *AFFORDABLE_COLS.values(), *AFFORDABLE_LEFT_OUT.values()}
+    need = {"Project ID", "Address", "Development Status", "geometry", *AFFORDABLE_COLS.values()}
     missing = sorted(need - set(f.columns))
     if missing:
         sys.exit(f"{src.name}: missing columns {missing}; has the file's layout changed?")
+    present_left_out = {k: v for k, v in AFFORDABLE_LEFT_OUT.items() if v in f.columns}
     xy = f.geometry.map(lambda g: json.loads(g)["coordinates"][0])
     pts = gpd.GeoDataFrame(f.drop(columns="geometry"), geometry=gpd.points_from_xy(xy.str[0], xy.str[1]), crs=4326)
     placed = pd.DataFrame(in_toronto(pts).drop(columns="geometry"))
     f = f.drop(columns="geometry").merge(placed[["Project ID", "DAUID", "nbhd_id"]], on="Project ID", how="left")
-    for k, v in {**AFFORDABLE_COLS, **AFFORDABLE_LEFT_OUT}.items():
+    for k, v in {**AFFORDABLE_COLS, **present_left_out}.items():
         f[k] = parse_col(f, v, src.name)
     f["status"] = f["Development Status"].str.strip()
-    detail = f[["Project ID", "Address", "status", *AFFORDABLE_COLS, *AFFORDABLE_LEFT_OUT, "DAUID", "nbhd_id"]]
+    detail = f[["Project ID", "Address", "status", *AFFORDABLE_COLS, *present_left_out, "DAUID", "nbhd_id"]]
     p = f[f.nbhd_id.notna()].assign(projects=1)
     aff = p.groupby(["nbhd_id", "status"])[["projects", *AFFORDABLE_COLS]].sum().reset_index()
     for c in AFFORDABLE_COLS:
@@ -435,7 +436,7 @@ def main() -> int:
         **rate(detail), "snapshot": "no dates in the file",
         "homes": {k: int(aff[k].sum()) for k in AFFORDABLE_COLS},
         "left_out": {k: {"projects": int((detail[k] > 0).sum()), "homes": round(float(detail[k].sum()))}
-                     for k in AFFORDABLE_LEFT_OUT},
+                     for k in AFFORDABLE_LEFT_OUT if k in detail},
         "supportive_equal_to_rgi": int(((detail.supportive > 0) & np.isclose(detail.supportive, detail.rgi)).sum()),
         "with_supportive": int((detail.supportive > 0).sum()),
     }

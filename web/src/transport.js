@@ -252,7 +252,14 @@ function period() {
   if (M[state.m].fixed) return "";
   if (state.mo) return `, ${LONG[state.mo - 1]} ${state.y}`;
   const ks = monthsOf(state.y, 0);
-  return partial(state.y) ? `, ${state.y} to date (${LONG[+NBM[ks[0]].slice(5) - 1]} to ${LONG[+NBM[ks.at(-1)].slice(5) - 1]})` : `, ${state.y}`;
+  if (!partial(state.y)) return `, ${state.y}`;
+  const have = new Set(ks.map((k) => +NBM[k].slice(5))), lastM = Math.max(...have);
+  if (state.y === YEARS.at(-1) && have.size === lastM) {
+    return `, ${state.y} to date (${lastM === 1 ? LONG[0] : `${LONG[0]} to ${LONG[lastM - 1]}`})`;
+  }
+  const end = state.y === YEARS.at(-1) ? lastM : 12;
+  const missing = Array.from({ length: end }, (_, m) => m + 1).filter((m) => !have.has(m)).map((m) => LONG[m - 1]);
+  return `, ${state.y}, without ${missing.join(", ")}`;
 }
 const describe = () => `${escapeHTML(M[state.m].label)}${period()}${isRate() ? " per 1,000 residents (2021 Census)" : ""}`;
 

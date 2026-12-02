@@ -192,9 +192,9 @@ through the portal's CKAN `package_show` API (the portal intermittently returns 
 The address points are refreshed daily by the City; `search.json` is a snapshot of the
 2026-10-26 file.
 
-Housing stock and pipeline (downloaded 2026-10-30), for the forecast model: apartment
+Housing stock and pipeline (downloaded 2026-12-02), for the forecast model: apartment
 building registrations (3,611 buildings, 328,273 units), rental demolition and
-replacement approvals (165, from 2017), development applications (8,622 from 2008, one
+replacement approvals (174, from 2017), development applications (8,639 from 2008, one
 row per address) and the affordable rental housing pipeline (homes approved since 2020
 under the City's HousingTO 2020-2030 Action Plan, with no dates, so a snapshot only; 17
 projects split a whole number of homes between affordable and RGI by a share, rounded per

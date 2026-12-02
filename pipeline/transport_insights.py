@@ -177,7 +177,7 @@ def main() -> int:
 
     now = st[st.listed == st.listed.max()]
     now = now[now.nbhd_id.notna()].assign(k=lambda t: t.nbhd_id.astype(int).map(index))
-    year = [m for m in months if m in have_months][-12:]
+    year = months[-12:]
     recent = sm[sm.month.isin(year)].groupby("station")[["starts", "ends"]].sum()
     dots = st[st.lat.notna() & st.nbhd_id.notna() & st.station.isin(recent.index)].join(recent, on="station")
     to_map = Transformer.from_crs(4326, proj["crs"], always_xy=True)

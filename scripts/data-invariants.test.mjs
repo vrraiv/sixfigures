@@ -102,6 +102,12 @@ test("breaks.json carries the CPI that pipeline/cpi.json holds", () => {
 
 test("Getting around: whole months in order, and no neighbourhood with more trips than the city", () => {
   const t = json(`${PUBLIC}/transport.json`);
+  const bikeManifest = json("pipeline/bikeshare/manifest.json");
+  assert.deepEqual(
+    t.bike.months.filter((_, k) => t.bike.trips[k] == null),
+    bikeManifest.missing_months ?? [],
+    "null Bike Share months match manifest.missing_months",
+  );
   const next = (m) => (m.endsWith("-12") ? `${+m.slice(0, 4) + 1}-01` : `${m.slice(0, 5)}${String(+m.slice(5) + 1).padStart(2, "0")}`);
   for (const [name, months] of [["bike", t.bike.months], ["ridehail", t.ridehail.months], ["subway", t.subway.months], ["counters", t.counters.months], ["nb", t.nb.months]]) {
     months.slice(1).forEach((m, k) => assert.equal(m, next(months[k]), `${name}: ${m} follows ${months[k]}`));

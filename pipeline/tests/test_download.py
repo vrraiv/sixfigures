@@ -189,23 +189,58 @@ class BikeShareRollover(unittest.TestCase):
                                 "member": [10, 12], "casual": [2, 3], "days": [20, 20]})
         prev = pd.DataFrame({"station": [7000], "name": ["Bay / King"], "lat": [43.65], "lon": [-79.38],
                              "capacity": [20], "listed": ["2026-11-01"], "by": ["list"]})
+        raw, out = self.dir / "raw", self.dir / "out"
+        raw.mkdir()
+        out.mkdir()
+        (raw / "toronto_bikeshare_2026.zip").write_bytes(b"PK")
+        (raw / "toronto_bikeshare_2027.zip").write_bytes(b"PK")
+
         # 2026 wasn't read: must stop rather than report a false gap.
-        with mock.patch.object(bikeshare, "OUT", self.dir):
+        with mock.patch.object(bikeshare, "RAW", raw), mock.patch.object(bikeshare, "OUT", out):
             with self.assertRaises(SystemExit) as stop:
-                quiet(bikeshare.stations, city, station, profile, prev, {}, {2027: mock.Mock(short=0, unread=0)}, [], 0)
+                quiet(bikeshare.stations, city, station, profile, prev, {}, {2027: mock.Mock(short=0, unread=0)}, [2027], 0)
             self.assertIn("2026-12", str(stop.exception))
 
         # Both 2026 and 2027 were read from source zips and 2026-12 genuinely isn't there: keep the gap.
         read_both = {2026: mock.Mock(short=0, unread=0), 2027: mock.Mock(short=0, unread=0)}
         empty_live = pd.DataFrame(columns=["station", "name", "lat", "lon", "capacity", "listed"])
-        with mock.patch.object(bikeshare, "OUT", self.dir), \
+        with mock.patch.object(bikeshare, "RAW", raw), mock.patch.object(bikeshare, "OUT", out), \
                 mock.patch.object(bikeshare, "live_stations", return_value=empty_live), \
                 mock.patch.object(bikeshare, "by_intersection", return_value=pd.DataFrame(columns=["lat", "lon"])), \
                 mock.patch.object(bikeshare, "neighbourhood", return_value=pd.Series([1], index=[0], dtype="Int64")):
-            rc = quiet(bikeshare.stations, city, station, profile, prev, {}, read_both, [], 0)
+            rc = quiet(bikeshare.stations, city, station, profile, prev, {}, read_both, [2026, 2027], 0)
         self.assertEqual(rc, 0)
-        manifest = json.loads((self.dir / "manifest.json").read_text())
+        manifest = json.loads((out / "manifest.json").read_text())
         self.assertEqual(manifest["missing_months"], ["2026-12"])
+        self.assertEqual(sorted(manifest["files"]), ["toronto_bikeshare_2026.zip", "toronto_bikeshare_2027.zip"])
+
+    def test_bikeshare_main_waits_when_requested_year_zip_not_yet_on_disk(self):
+        import bikeshare
+        import pandas as pd
+
+        raw, out = self.dir / "raw", self.dir / "out"
+        raw.mkdir()
+        out.mkdir()
+        pd.DataFrame({"month": ["2026-11", "2026-12"], "trips": [100, 90], "member": [80, 70],
+                      "casual": [20, 20], "round": [2, 2], "ebike": [10, 9], "modelled": [100, 90], "minutes": [9, 8]}).to_csv(out / "city_month.csv", index=False)
+        pd.DataFrame({"month": ["2026-11", "2026-12"], "station": [7000, 7000],
+                      "starts": [100, 90], "ends": [100, 90], "member": [80, 70], "casual": [20, 20]}).to_csv(out / "station_month.csv", index=False)
+        pd.DataFrame({"year": [2026], "weekend": [0], "hour": [8], "member": [10], "casual": [2], "days": [40]}).to_csv(out / "profile.csv", index=False)
+        pd.DataFrame({"station": [7000], "name": ["Bay / King"], "lat": [43.65], "lon": [-79.38],
+                      "capacity": [20], "nbhd_id": [1], "first": ["2026-11"], "last": ["2026-12"],
+                      "listed": ["2026-11-01"], "by": ["list"]}).to_csv(out / "stations.csv", index=False)
+
+        empty_live = pd.DataFrame(columns=["station", "name", "lat", "lon", "capacity", "listed"])
+        with mock.patch.object(bikeshare, "RAW", raw), mock.patch.object(bikeshare, "OUT", out), \
+                mock.patch.object(bikeshare, "live_stations", return_value=empty_live), \
+                mock.patch.object(bikeshare, "by_intersection", return_value=pd.DataFrame(columns=["lat", "lon"])), \
+                mock.patch.object(bikeshare, "neighbourhood", return_value=pd.Series([1], index=[0], dtype="Int64")):
+            # May+: bike_years passes ["2027"], 2027.zip isn't on disk yet -> keeps committed trip tables and exits 0.
+            self.assertEqual(quiet(bikeshare.main, ["2027"]), 0)
+            self.assertEqual(list(pd.read_csv(out / "city_month.csv").month), ["2026-11", "2026-12"])
+            # Cold run with no arguments and no zips still stops.
+            with self.assertRaises(SystemExit):
+                quiet(bikeshare.main, [])
 
 
 if __name__ == "__main__":

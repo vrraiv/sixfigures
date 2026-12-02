@@ -79,6 +79,18 @@ class AffordablePipeline(unittest.TestCase):
         self.assertEqual(round(float(detail.prior_2020_affordable.sum())), 87)
         self.assertEqual(round(float(detail.purpose_built_market.sum())), 157)
 
+    def test_succeeds_when_optional_left_out_column_is_dropped(self):
+        csv_path = self.dir / "toronto_affordable_pipeline_4326.csv"
+        rows = sample_rows()
+        for r in rows:
+            del r["Market Rental Homes Under Purpose-Built Rental Program"]
+        pd.DataFrame(rows).to_csv(csv_path, index=False)
+        with mock.patch.object(city_layers, "in_toronto", side_effect=fake_in_toronto):
+            aff, detail = city_layers.affordable(csv_path)
+        self.assertEqual(len(detail), 2)
+        self.assertNotIn("purpose_built_market", detail.columns)
+        self.assertEqual(round(float(detail.prior_2020_affordable.sum())), 87)
+
     def test_stops_on_non_numeric_cell(self):
         csv_path = self.dir / "toronto_affordable_pipeline_4326.csv"
         rows = sample_rows()
