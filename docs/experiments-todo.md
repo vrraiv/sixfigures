@@ -11,16 +11,18 @@ and data the site can get. Listed 25 November 2026; nothing here is decided.
   `pipeline/fourplex_insights.py`).
   - What happened on newly unlocked lots (`RD`, `RS`, `RT`, 273,920 Chapter 10 parcels):
     multiplex homes proposed jumped from 28 in 2021 Q2–2023 Q1 to 797 in 2023 Q3–2025 Q2 and
-    1,890 through 2026 Q3, passing old-city `R` lots per parcel in 2026 (8.9 vs 8.2 per 10k
-    lots/quarter).
-  - Why the pre-specified neighbourhood dose-response (−499 homes, range −831 to −170) failed
-    its checks and is published as a failed baseline: `R` and `RM` were treated at the same
-    time (`u2`/`u3` unit caps and FSI limits lifted right after Bill 23's fee waivers, so `RM`
-    jumped ×8.2 and `R` ×2.5 in Years 1–2 before `RD` caught up), and all three placebos fail
-    in the same negative direction.
-  - What it settled for Sixplex: inside the 16 four-unit wards, 76% of post-2023 multiplex
-    homes are on newly unlocked `RD/RS/RT` lots, and three years in that ramp has not levelled
-    off (fitted saturation half-life 5.6 to 24+ quarters, slower than a four-quarter plateau).
+    1,890 through 2026 Q3, passing old-city `R` lots per parcel after mid-2025 (8.9 vs 8.2
+    per 10k lots/quarter, behind `RM` at 15.3).
+  - Why the neighbourhood comparison (−499 homes, range −831 to −170) failed its checks and
+    is published as a failed baseline: `R` and `RM` were already rising faster before 2023
+    (early placebo −1.35/10k, ~60% of the headline slope), and By-law 474-2023 also lifted
+    unit and floor-space limits in `R` and `RM` right after Bill 23's fee waivers (`RM`
+    jumped ×8.2 and `R` ×2.5 in 2023–25).
+  - What it shows for Sixplex: inside the 16 four-unit wards, 76% of post-2023 multiplex
+    homes sit on newly unlocked `RD/RS/RT` lots, and on those lots proposals show no
+    levelling off yet in levels (a four-quarter half-life from May 2023 fits worse on
+    levels), whereas on neighbourhood slopes against `R` and `RM` both a four-quarter
+    half-life and an instant step sit inside the 90% contour.
 
 - [ ] **Rooming houses legalized citywide (31 March 2024).** Before, multi-tenant houses were
   allowed only in the former city of Toronto and parts of Etobicoke and York; the new rules
@@ -73,9 +75,10 @@ and data the site can get. Listed 25 November 2026; nothing here is decided.
   needs redoing (`SIX` in `pipeline/sixplex.py`).
 - [x] The one-year half-life (`HALF_LIFE` in `pipeline/sixplex_insights.py`) is an assumption.
   Checked in `/experiments/fourplex/` (1 December 2026): on newly unlocked suburban lots in the
-  16 four-unit wards, proposals kept rising into 2026 (half-life 5.6 to 24+ quarters on levels),
-  which points toward the upper half of Sixplex's sensitivity band (+250 to +310 homes); noted
-  and cross-linked on both pages while leaving `HALF_LIFE = 4` unchanged in `sixplex_insights.py`.
+  16 four-unit wards, proposals show no levelling off yet in levels (a four-quarter half-life
+  from May 2023 fits worse on levels), while on neighbourhood slopes against `R` and `RM` both
+  `H = 4` and a flat step sit inside the range; noted and cross-linked on both pages while
+  leaving `HALF_LIFE = 4` as an explicit assumption in `sixplex_insights.py`.
 - [ ] **The catch-up is the weak spot: its rate and its end point are both assumed.** A note;
   this might be its own page, and the method may prove too uncertain to do.
   - The model has one setting, so rate and end point move together (at a one-year half-life

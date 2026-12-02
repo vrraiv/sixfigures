@@ -1,6 +1,7 @@
 {
  "retrieved": "2026-12-01",
  "projects_retrieved": "2026-11-23",
+ "lots_fixed": "2026-12-01",
  "files": {
   "toronto_permits_active.csv": 66454675,
   "toronto_permits_cleared_2000_2016.csv": 155623064,

@@ -208,6 +208,9 @@ test("the fourplex estimate decomposes its Chapter 10 counts, sits inside its ra
   assert.equal(d.nbhd.reduce((s, n) => s + n.ch10_lots, 0), L.ch10_lots_in_toronto);
   assert.equal(d.nbhd.reduce((s, n) => s + n.unlocked_lots, 0), L.unlocked_lots_in_toronto);
   assert.equal(d.wards.reduce((s, w) => s + w.ch10_lots, 0), L.ch10_lots_in_toronto);
+  const wFour = d.wards.filter((w) => w.arm === "four");
+  assert.equal(wFour.reduce((s, w) => s + w.unlocked_lots, 0), L.four_wards_unlocked);
+  assert.equal(wFour.reduce((s, w) => s + w.ch10_lots - w.unlocked_lots, 0), L.four_wards_allowed);
 
   const z = d.zones, sum = (vs, a, b) => vs.slice(a, b + 1).reduce((s, v) => s + v, 0);
   d.quarters.forEach((q, k) => {
@@ -215,17 +218,20 @@ test("the fourplex estimate decomposes its Chapter 10 counts, sits inside its ra
     assert.equal(z.allowed_plex[k], z.by_zone_plex.R[k] + z.by_zone_plex.RM[k], `${q}: allowed zones add up`);
   });
 
-  const h = d.headline;
+  const h = d.headline, nPre = p1 - p0 + 1, nPost = a1 - a0 + 1;
   assert.equal(sum(z.unlocked_plex, p0, p1), h.unlocked_t0);
   assert.equal(sum(z.unlocked_plex, a0, a1), h.unlocked_t1);
   assert.equal(sum(z.allowed_plex, p0, p1), h.allowed_t0);
   assert.equal(sum(z.allowed_plex, a0, a1), h.allowed_t1);
   assert.equal(d.nbhd.reduce((s, n) => s + n.pre, 0), h.t0);
   assert.equal(d.nbhd.reduce((s, n) => s + n.post, 0), h.t1);
-  assert.ok(Math.abs(h.expected + h.extra - h.t1) < 0.2, "expected and extra decompose Chapter 10 homes");
+  // Independent WLS normal-equation check: expected == T0*(Q1/Q0) + alpha*L*Q1 (within rounding of base_10k)
+  const normalEqExpected = h.t0 * (nPost / nPre) + (h.base_10k / 10000) * L.ch10_lots_in_toronto * nPost;
+  assert.ok(Math.abs(h.expected - normalEqExpected) < 2.0, "expected follows from the baseline intercept and pre-period total");
   assert.ok(h.extra_lo <= h.extra && h.extra <= h.extra_hi, "the estimate sits inside its range");
   assert.ok(h.slope_lo_10k <= h.slope_10k && h.slope_10k <= h.slope_hi_10k, "the slope sits inside its range");
   assert.ok(h.p > 0 && h.p <= 1);
+  assert.ok(d.placebos.every((p) => p.p > 0 && p.p <= 1), "Monte Carlo p-values are strictly positive");
   assert.equal(d.placebos.length, 3);
   assert.equal(d.leave_ward.length, 25);
 });

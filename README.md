@@ -334,24 +334,25 @@ the fourplex and sixplex studies below; the forecasts keep their `/forecasts/` a
 Fourplex zoning, `/experiments/fourplex/`, tests the May 2023 citywide by-law (By-law
 474-2023) that allowed up to four homes on low-rise residential lots across Chapter 10 of
 Zoning By-law 569-2013 (`toronto_zoning_4326.gpkg`). Before May 2023, 273,920 parcel
-addresses (`RD` detached, `RS` semi-detached and `RT` townhouse: 64% of Chapter 10) banned
-duplexes, triplexes and fourplexes, while 155,115 (`R` and `RM`) already listed them. On
-those newly unlocked lots, multiplex homes proposed jumped from 28 in the two years before
-(2021 Q2 to 2023 Q1) to 797 in the first two years after (2023 Q3 to 2025 Q2) and 1,890
-through 2026 Q3, overtaking old-city `R` lots per parcel in 2026. The pre-specified
-lot-weighted dose-response comparison across the 154 residential neighbourhoods returned
-−499 homes (90% permutation range −831 to −170) and failed all three placebo tests, and is
-left up as written: `R` and `RM` were not untreated (the same by-law lifted `u2`/`u3` unit
-caps and floor-space-index limits in them right after provincial Bill 23 waived development
-charges, so `RM` jumped eightfold and `R` two-and-a-half-fold before detached suburbs caught
-up), and per-lot additive parallel trends fail between old-city and suburban streets. What
-the zoning map does settle is the question behind the Sixplex page: inside the sixteen wards
-that stayed at four units, 76% of multiplex homes since May 2023 sit on newly unlocked
-`RD`/`RS`/`RT` lots, and three years in that detached-lot ramp still has not plateaued
-(half-life 5.6 quarters or longer, slower than a four-quarter plateau). Its data is
-`web/public/fourplex.json` (`pipeline/fourplex_insights.py`, `make fourplex`), from
-`pipeline/fourplex/` (`pipeline/fourplex.py`, `make fourplex-data`); the code is
-`web/src/fourplex.js`.
+addresses (`RD` detached, `RS` semi-detached and `RT` townhouse: 64% of Chapter 10, held
+fixed as of the design date) prohibited duplexes, triplexes and fourplexes, while 155,115
+(`R` and `RM`) already listed them. On those newly unlocked lots, multiplex homes proposed
+jumped from 28 in the two years before (2021 Q2 to 2023 Q1) to 797 in the first two years
+after (2023 Q3 to 2025 Q2) and 1,890 through 2026 Q3, passing old-city `R` lots per parcel
+after mid-2025 while `RM` stayed ahead of both. The lot-weighted comparison across the 154
+residential neighbourhoods returned −499 homes (90% permutation range −831 to −170) and
+failed all three placebo tests, and is left up as written: `R` and `RM` were already
+rising faster before 2023 (the early placebo gives about three-fifths of the headline
+slope), and By-law 474-2023 also lifted unit and floor-space limits inside `R` and `RM`
+right after provincial Bill 23 waived development charges. For the Sixplex page, inside
+the sixteen wards left at four units, 76% of post-2023 Chapter 10 multiplex homes sit on
+newly unlocked `RD`/`RS`/`RT` lots; in levels on those lots proposals show no levelling off
+yet (a four-quarter half-life from May 2023 fits worse on levels), whereas on neighbourhood
+slopes against `R` and `RM` a half-life is not pinned down, leaving Sixplex's fade an
+assumption. Its data is `web/public/fourplex.json` (`pipeline/fourplex_insights.py`, `make
+fourplex`), from `pipeline/fourplex/` (`pipeline/fourplex.py`, `make fourplex-data`; `make
+refresh-multiplex` recounts permits with `--refresh` so baseline lots stay fixed); the code
+is `web/src/fourplex.js`.
 
 Sixplex zoning, `/experiments/sixplex/`, asks whether the June 2025 by-law that allowed
 six homes on a lot in eight wards (the Toronto and East York district), leaving sixteen at

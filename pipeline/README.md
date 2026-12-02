@@ -454,11 +454,13 @@ before computing any result, and writes `web/public/fourplex.json`. The `multipl
   homes before May 2023, where a ratio divides by zero. Weighted by each neighbourhood's
   Chapter 10 parcel count $L_i$, linear least squares decomposes total Chapter 10 homes
   identically into `expected` (at $d = 0$) plus `extra` ($\hat{\beta} U Q_1$).
-- **Why the pre-specified baseline failed, and stays up.** Both `R` and `RM` received unit-cap,
-  FSI and front-door relief from By-law 474-2023 alongside Bill 23's development-charge
-  exemptions, and per-lot additive parallel trends fail on all three placebos (`yearearly`,
-  `suites`, `houses`). The pre-specified estimate (−499 homes) is kept unchanged, alongside
-  the zone-by-zone trajectories and the 16-ward catch-up test.
+- **Why the baseline failed, and stays up.** Pre-by-law trends already differed (`yearearly`
+  gives about three-fifths of the headline slope before either By-law 474-2023 or Bill 23),
+  and By-law 474-2023 also lifted unit and floor-space limits inside `R` and `RM` alongside
+  Bill 23's development-charge exemptions. The headline estimate (−499 homes) is kept
+  unchanged, alongside the zone-by-zone trajectories and the three catch-up fits. Baseline
+  lot tables (`neighbourhoods.csv`, `wards.csv`) are held fixed when `data_refresh.py` calls
+  `fourplex.py --refresh`.
 
 ## Forecast backtests
 

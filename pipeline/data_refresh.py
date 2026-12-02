@@ -129,7 +129,7 @@ PARTS = {
         # sixplex.py and fourplex.py: the closed permit file, the wards' outlines and Zoning By-law 569-2013
         "toronto_once": ["toronto_permits_cleared_2000_2016.csv", "toronto_wards_4326.geojson", "toronto_zoning_4326.gpkg"],
         # sixplex.py and fourplex.py read multiplex.py's list for the two zoning experiments
-        "build": [["multiplex.py"], ["sixplex.py"], ["fourplex.py"]],
+        "build": [["multiplex.py"], ["sixplex.py"], ["fourplex.py", "--refresh"]],
         "dirs": ["pipeline/multiplex", "pipeline/sixplex", "pipeline/fourplex"],
         # a new month of applications, or a project revised or given a permit since the last run
         "data": ["pipeline/multiplex/projects.csv", "pipeline/sixplex/by_ward_month.csv",
