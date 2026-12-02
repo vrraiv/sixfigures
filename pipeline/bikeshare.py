@@ -8,7 +8,8 @@ The City publishes every trip (start and end station and time, member or casual)
 to a zip: pipeline/raw/toronto_bikeshare_<year>.zip, 2017 on (download.py; 90 to 390 MB
 each from 2019, so they are fetched only by name). This script reads the years on disk and
 writes pipeline/bikeshare/, which is committed; a year whose zip isn't on disk keeps the
-rows it has there, so a refresh needs only the current year's file.
+rows it has there, so a refresh needs only the current year's file and any earlier year
+whose months aren't all in yet.
 
   city_month.csv      month, trips, member, casual, round (ended where they started),
                       ebike and modelled (trips on an e-bike, and trips whose bike model is
@@ -260,11 +261,20 @@ def neighbourhood(st: pd.DataFrame) -> pd.Series:
     return j.set_index("station").nbhd_id.reindex(st.station).astype("Int64").set_axis(st.index)
 
 
+def current_year() -> int:
+    return int(pd.Timestamp.today().year)
+
+
 def main(only: list[str]) -> int:
     years = sorted(int(f.stem[-4:]) for f in RAW.glob("toronto_bikeshare_20??.zip"))
     years = [] if only == ["stations"] else [y for y in years if not only or str(y) in only]
     if not years and only != ["stations"]:
-        sys.exit("no toronto_bikeshare_<year>.zip in pipeline/raw (make bikeshare fetches them)")
+        # From May on (once prior years are complete), data_refresh passes [str(current_year())];
+        # if that year's zip hasn't been posted yet, keep the committed trip tables and refresh stations.
+        if only == [str(current_year())] and (OUT / "city_month.csv").exists():
+            print(f"wait    no zip on disk for {only[0]}: keeping committed trip tables")
+        else:
+            sys.exit("no toronto_bikeshare_<year>.zip in pipeline/raw (make bikeshare fetches them)")
     OUT.mkdir(exist_ok=True)
     old = {n: pd.read_csv(OUT / f"{n}.csv") if (OUT / f"{n}.csv").exists() else pd.DataFrame()
            for n in ("city_month", "station_month", "profile", "stations")}
@@ -303,12 +313,12 @@ def main(only: list[str]) -> int:
     station = station[station.station >= 0][["month", "station", "starts", "ends", "member", "casual"]]
     profile = pd.concat([total(c.profile, ["month", "weekend", "hour"]) for c in read.values()], ignore_index=True)
 
-    # whole months only: the latest file stops partway through its last month
-    last = max(c.last for c in read.values())
-    tail = last.strftime("%Y-%m")
-    if last.day < last.days_in_month:
-        print(f"  {tail} runs only to {last.date()}: left out")
-        city, station, profile = city[city.month < tail], station[station.month < tail], profile[profile.month < tail]
+    # whole months only: any year's file can stop partway through its last month
+    tails = {c.last.strftime("%Y-%m"): c.last.date() for c in read.values() if c.last.day < c.last.days_in_month}
+    for tail, end_date in sorted(tails.items()):
+        print(f"  {tail} runs only to {end_date}: left out")
+    if tails:
+        city, station, profile = city[~city.month.isin(tails)], station[~station.month.isin(tails)], profile[~profile.month.isin(tails)]
     profile = profile.assign(year=profile.month.str[:4].astype(int)).groupby(["year", "weekend", "hour"])[["member", "casual"]].sum().reset_index()
 
     city = pd.concat([months_of_years(old["city_month"]), city], ignore_index=True).sort_values("month")
@@ -324,10 +334,17 @@ def main(only: list[str]) -> int:
 
 
 def stations(city, station, profile, prev, names, read, years, unmatched) -> int:
+    before = json.loads((OUT / "manifest.json").read_text()) if (OUT / "manifest.json").exists() else {}
+    known_gaps = set(before.get("missing_months", []))
     keep_months = set(city.month)
     gaps = sorted(set(pd.period_range(city.month.min(), city.month.max(), freq="M").strftime("%Y-%m")) - keep_months)
+    # Stop if a gap falls in a year whose zip wasn't read now (so an overlooked prior year never
+    # masquerades as a source gap); if that year's zip WAS read and lacks the month, keep the gap.
+    unread_gaps = [m for m in gaps if int(m[:4]) not in read and m not in known_gaps]
+    if unread_gaps:
+        sys.exit(f"no trips in {', '.join(unread_gaps)}: read those years' files too so a late month isn't overlooked")
     if gaps:
-        sys.exit(f"no trips in {', '.join(gaps)}: a year's file is missing or unread")
+        print(f"  note: no whole month in the source files for {', '.join(gaps)}")
 
     # stations: where they are, and the months they had trips
     live = live_stations()
@@ -362,10 +379,10 @@ def stations(city, station, profile, prev, names, read, years, unmatched) -> int
     placed = station.merge(st[["station", "nbhd_id"]], on="station")
     by_year = placed.assign(year=placed.month.str[:4]).groupby("year").apply(lambda g: g[g.nbhd_id.notna()].starts.sum() / g.starts.sum(), include_groups=False)
     numbered = station.groupby(station.month.str[:4]).starts.sum() / city.groupby(city.month.str[:4]).trips.sum()
-    before = json.loads((OUT / "manifest.json").read_text()) if (OUT / "manifest.json").exists() else {}
     manifest = {
         "built": pd.Timestamp.today().date().isoformat(),
         "months": [city.month.iloc[0], city.month.iloc[-1]],
+        **({"missing_months": gaps} if gaps else {}),
         "trips": int(city.trips.sum()),
         # the counts below are of the years last read; a run on fewer years keeps the others' as they were
         "files": {**before.get("files", {}), **{f"toronto_bikeshare_{y}.zip": (RAW / f"toronto_bikeshare_{y}.zip").stat().st_size for y in years}},

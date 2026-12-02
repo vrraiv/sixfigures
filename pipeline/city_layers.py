@@ -34,8 +34,15 @@ writes pipeline/city/:
                     Descriptions, links and statuses are today's: a unit count
                     is the latest revision's, which a backtest wouldn't have had
   affordable.csv    the affordable rental housing pipeline: nbhd_id, status,
-                    projects and homes by kind. A snapshot: the file has no
-                    dates, so it can't be used in a backtest
+                    projects and HousingTO 2020-2030 homes approved since 2020
+                    by kind (affordable, rent-controlled market, RGI, supportive;
+                    17 projects split a whole total between affordable and RGI by
+                    a share, rounded per neighbourhood and status). Leaves out
+                    Affordable Homes Approved Prior to 2020 (369 homes on 3
+                    projects) and Market Rental Homes Under Purpose-Built Rental
+                    Program (5,432 homes on 15 projects), both counted in the
+                    manifest. A snapshot: the file has no dates, so it can't be
+                    used in a backtest
   manifest.json     retrieval dates, file sizes, match rates and checks
 and pipeline/out/city_<layer>.csv, one row per record with its placement.
 
@@ -293,20 +300,47 @@ def families(apps: pd.DataFrame) -> pd.Series:
     return apps["APPLICATION#"].map(find)
 
 
-def affordable() -> tuple[pd.DataFrame, pd.DataFrame]:
-    f = pd.read_csv(FILES["affordable"])
+AFFORDABLE_COLS = {
+    "affordable": "Net New Affordable Homes Approved Since 2020",
+    "market_rent_controlled": "Rent-Controlled Market Homes Approved Since 2020",
+    "rgi": "RGI Homes Approved Since 2020",
+    "supportive": "Supportive Homes Approved Since 2020",
+}
+AFFORDABLE_LEFT_OUT = {
+    "prior_2020_affordable": "Affordable Homes Approved Prior to 2020",
+    "purpose_built_market": "Market Rental Homes Under Purpose-Built Rental Program",
+}
+
+
+def parse_col(f: pd.DataFrame, col: str, src_name: str) -> pd.Series:
+    parsed = number(f[col])
+    bad = f[col].notna() & (f[col].astype(str).str.strip() != "") & parsed.isna()
+    if bad.any():
+        sys.exit(f"{src_name}: non-numeric values in {col!r}: {f.loc[bad, col].unique()[:5].tolist()}")
+    return parsed.fillna(0)
+
+
+def affordable(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    src = path or FILES["affordable"]
+    f = pd.read_csv(src)
+    need = {"Project ID", "Address", "Development Status", "geometry", *AFFORDABLE_COLS.values()}
+    missing = sorted(need - set(f.columns))
+    if missing:
+        sys.exit(f"{src.name}: missing columns {missing}; has the file's layout changed?")
+    present_left_out = {k: v for k, v in AFFORDABLE_LEFT_OUT.items() if v in f.columns}
     xy = f.geometry.map(lambda g: json.loads(g)["coordinates"][0])
     pts = gpd.GeoDataFrame(f.drop(columns="geometry"), geometry=gpd.points_from_xy(xy.str[0], xy.str[1]), crs=4326)
     placed = pd.DataFrame(in_toronto(pts).drop(columns="geometry"))
     f = f.drop(columns="geometry").merge(placed[["Project ID", "DAUID", "nbhd_id"]], on="Project ID", how="left")
-    kinds = {"affordable": "Affordable Homes Approved", "market_rent_controlled": "Rent-Controlled Market Units Approved",
-             "rgi": "RGI Homes Approved", "supportive": "Supportive Units"}
-    for k, v in kinds.items():
-        f[k] = number(f[v])
-    f["status"] = f.Status.str.strip()
-    detail = f[["Project ID", "Anchor Address", "status", *kinds, "DAUID", "nbhd_id"]]
+    for k, v in {**AFFORDABLE_COLS, **present_left_out}.items():
+        f[k] = parse_col(f, v, src.name)
+    f["status"] = f["Development Status"].str.strip()
+    detail = f[["Project ID", "Address", "status", *AFFORDABLE_COLS, *present_left_out, "DAUID", "nbhd_id"]]
     p = f[f.nbhd_id.notna()].assign(projects=1)
-    return p.groupby(["nbhd_id", "status"])[["projects", *kinds]].sum().reset_index(), detail
+    aff = p.groupby(["nbhd_id", "status"])[["projects", *AFFORDABLE_COLS]].sum().reset_index()
+    for c in AFFORDABLE_COLS:
+        aff[c] = aff[c].round().astype("Int64")
+    return aff, detail
 
 
 def corr(x: pd.Series, y: pd.Series) -> dict:
@@ -398,11 +432,14 @@ def main() -> int:
 
     aff, detail = affordable()
     detail.to_csv(DETAIL / "city_affordable.csv", index=False)
-    checks["affordable"] = {**rate(detail), "snapshot": "no dates in the file", "homes": {k: int(detail[k].sum()) for k in
-                                                     ("affordable", "market_rent_controlled", "rgi", "supportive")},
-                            "supportive_equal_to_rgi": int(((detail.supportive > 0)
-                                                            & (detail.supportive == detail.rgi)).sum()),
-                            "with_supportive": int((detail.supportive > 0).sum())}
+    checks["affordable"] = {
+        **rate(detail), "snapshot": "no dates in the file",
+        "homes": {k: int(aff[k].sum()) for k in AFFORDABLE_COLS},
+        "left_out": {k: {"projects": int((detail[k] > 0).sum()), "homes": round(float(detail[k].sum()))}
+                     for k in AFFORDABLE_LEFT_OUT if k in detail},
+        "supportive_equal_to_rgi": int(((detail.supportive > 0) & np.isclose(detail.supportive, detail.rgi)).sum()),
+        "with_supportive": int((detail.supportive > 0).sum()),
+    }
     print(f"affordable: {checks['affordable']}")
 
     for name, df in (("apartments", apt), ("demolitions", dem), ("development", dev), ("affordable", aff)):

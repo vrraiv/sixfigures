@@ -109,7 +109,7 @@ Open Government Licence – Ontario.
 | Homes proposed in multiplex projects by ward and month (`pipeline/sixplex/`): the projects of `pipeline/multiplex/projects.csv`, with the dwelling units each creates from the building permit files, dated by application or revision | daily | whole months to 2026-10 | Sixplex zoning (Experiments) | **automated** (monthly, with multiplexes: `make refresh-multiplex`). By hand: `make sixplex-data` then `make sixplex` |
 | Low-rise residential parcel addresses and homes proposed in multiplex projects by Chapter 10 zone, neighbourhood, ward and month (`pipeline/fourplex/`): baseline lot counts held fixed on `--refresh` | daily (permits) | whole months to 2026-10 (lots fixed 2026-12-01) | Fourplex zoning (Experiments) | **automated** (monthly, with multiplexes: `make refresh-multiplex`). Full rebuild including lots: `make fourplex-data` then `make fourplex` |
 | Zoning By-law 569-2013 (`Zoning Area - 4326.gpkg`, `zoning-by-law` on Toronto Open Data) | as available | retrieved 2026-12-01 | Fourplex zoning (`pipeline/fourplex.py`) | static (`toronto_once` in `data_refresh.py`; `download.py --toronto toronto_zoning_4326.gpkg --fresh` to update) |
-| Development applications; apartment building registration; rental demolition and replacement; affordable rental pipeline | daily to quarterly | retrieved 2026-10-30 | Housing, the explorers | **automated** (March). By hand: `download.py --toronto … --fresh`; `make city` |
+| Development applications; apartment building registration; rental demolition and replacement; affordable rental pipeline | daily to quarterly | retrieved 2026-12-02 | Housing, the explorers | **automated** (March). By hand: `download.py --toronto … --fresh`; `make city` |
 | Multiplexes: houseplexes of 3 to 6 units read from the building permits (cleared since 2017, active), with the address points | daily | applications January 2017 to October 2026 (whole months; retrieved 2026-11-23) | Housing (multiplex section, neighbourhood measure), the Data Explorer | **automated** (monthly, the 18th). By hand: `make refresh-multiplex`, or `download.py --toronto toronto_permits_cleared_2017.csv toronto_permits_active.csv toronto_address_points_4326.csv --fresh`; `make multiplex`; `make housing-insights` |
 | CMHC starts, completions and under construction by census subdivision | monthly | to September 2026 | Housing | `make cmhc` (fetches new months itself) |
 | CMHC Rental Market Survey (October) by zone and City | annual; each October survey is published that winter | to the October 2025 survey | Housing, the explorers | `make cmhc` |
@@ -146,16 +146,19 @@ Then `make trees-page`. Landsat data courtesy of the U.S. Geological Survey.
 
 | Data | Upstream | On the site | Used by | Refresh with |
 |---|---|---|---|---|
-| Bike Share Toronto Ridership Data: every trip, a zip per year (Toronto Parking Authority) | **monthly**, about the 10th, for the month before | January 2017 to September 2026 (44.1 million trips); by neighbourhood from 2019 | Getting around | **automated** (monthly). By hand: delete `toronto_bikeshare_2026.zip`; `make bikeshare` (or `python pipeline/bikeshare.py 2026` once it is fetched) |
+| Bike Share Toronto Ridership Data: every trip, a zip per year (Toronto Parking Authority) | **monthly**, 6 to 10 weeks after a month ends | January 2017 to September 2026 (44.1 million trips); by neighbourhood from 2019 | Getting around | **automated** (monthly). By hand: delete the current year's `toronto_bikeshare_<year>.zip` (and last year's through April); `make bikeshare` (or `python pipeline/bikeshare.py <years>` once fetched) |
 | Bike Share's station list (GBFS `station_information`, live) | live | the list on the day of the last run; removed stations keep the place `pipeline/bikeshare/stations.csv` has for them | Getting around (where a station is, docks) | read by `bikeshare.py` on every run |
-| Private Transportation Companies summary: daily ride-hail trips, fares, waits, vehicles | **monthly**, about two months behind | January 2018 to July 2026 | Getting around | **automated** (monthly). By hand: `make transport` after deleting `toronto_ptc_summary.csv` |
-| TTC Subway Delay Data | **monthly** | January 2014 to September 2026 | Getting around | as above (`toronto_subway_delays_2025.csv` is the open file; a new year may start a new one, to add to `download.py`) |
+| Private Transportation Companies summary: daily ride-hail trips, fares, waits, vehicles | **monthly**, about two months behind | January 2018 to September 2026 | Getting around | **automated** (monthly). By hand: `make transport` after deleting `toronto_ptc_summary.csv` |
+| TTC Subway Delay Data | **monthly** | January 2014 to October 2026 | Getting around | as above (`toronto_subway_delays_2025.csv` is the open file; a new year may start a new one, to add to `download.py`) |
 | TTC Routes and Schedules (GTFS) | **about every six weeks**, with each board period | the period from 1 November 2026; one more period is kept with each new one | Getting around (service and reach by neighbourhood, stations) | **automated** (monthly). By hand: `make ttc` after deleting `toronto_ttc_gtfs.zip`. The City keeps only the current schedule, so a period missed is gone |
 | Permanent Bicycle Counters, daily counts | **monthly** | April 2023 to July 2026, the four sites that counted every month | Getting around | as above (`toronto_bicycle_counters_daily.csv`) |
 
 Then `make transport-page` (all of it: `make refresh-transport`). The trip files are large
 (1.8 GB for 2017 to 2026), so `make download` leaves them out and `pipeline/bikeshare/`
-keeps their counts by station and month: a refresh needs only the current year's file.
+keeps their counts by station and month: a refresh reads the current year's file, last
+year's through April, and any earlier year still missing a month (re-fetching that year's
+90 to 390 MB zip each month until the month lands; revisions to completed older years need
+a manual re-fetch).
 Not on the portal: TTC ridership by route, station or month (the last files end in 2017 to
 2019), which is why transit appears through its schedule and its delays. On the portal and not
 yet used: ride-hail trips by pickup and drop-off ward and hour, traffic counts at
@@ -236,12 +239,14 @@ The same workflow runs on the **18th of every month** for Getting around and mul
 the permit files and address points fresh, rereads the houseplexes applied for to the last
 whole month (`multiplex.py`) and rebuilds the Housing page; a month's applications are in
 the daily files well before the 18th, and a revision or a permit issued since the last run
-also counts as new. For Getting around it fetches Bike Share's file for the current year (and,
-until April, last year's, whose final months arrive in the new year), the ride-hail
-summary, the subway delay file, the bicycle counters and the TTC's schedule, recounts them,
-and rebuilds the page. A new schedule period adds a period to the TTC's service figures,
-so the monthly run is what builds their history. The two explorers are rebuilt after it (Bike Share trips by year and the TTC's service are among their measures); the kinds of neighbourhood are locked, so that never regroups them. A month with nothing
-new opens no pull request.
+also counts as new. For Getting around it fetches Bike Share's file for the current year,
+last year's through April (whose final months arrive 6 to 10 weeks into the new year), and
+any earlier year still missing a month, plus the ride-hail summary, the subway delay file,
+the bicycle counters and the TTC's schedule, recounts them, and rebuilds the page. A new
+schedule period adds a period to the TTC's service figures, so the monthly run is what
+builds their history. The two explorers are rebuilt after it (Bike Share trips by year and
+the TTC's service are among their measures); the kinds of neighbourhood are locked, so that
+never regroups them. A month with nothing new opens no pull request.
 
 If a run fails, the Actions tab shows which step: usually a source that was down (rerun
 it) or a check in one of the scripts (a change in a publisher's format, to fix by hand).

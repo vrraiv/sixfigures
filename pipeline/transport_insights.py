@@ -158,11 +158,13 @@ def main() -> int:
     sm = pd.read_csv(BIKE / "station_month.csv")
     st = pd.read_csv(BIKE / "stations.csv")
     prof = pd.read_csv(BIKE / "profile.csv")
-    months = list(city.month)
+    have_months = set(city.month)
+    months = list(pd.period_range(city.month.min(), city.month.max(), freq="M").strftime("%Y-%m"))
+    city_idx = city.set_index("month").reindex(months)
     sm = sm.merge(st[["station", "nbhd_id", "lat"]], on="station", how="left")
     active = sm[sm.starts > 0].groupby("month").station.nunique().reindex(months)
     located = (sm[sm.nbhd_id.notna()].groupby("month").starts.sum() / sm.groupby("month").starts.sum()).reindex(months)
-    numbered = (sm.groupby("month").starts.sum() / city.set_index("month").trips).reindex(months)
+    numbered = (sm.groupby("month").starts.sum() / city_idx.trips).reindex(months)
 
     nb_months = [m for m in months if m >= FROM]
     inside = sm[sm.nbhd_id.notna() & (sm.month >= FROM)].assign(k=lambda t: t.nbhd_id.astype(int).map(index))
@@ -171,7 +173,7 @@ def main() -> int:
 
     def by_nbhd(col: str) -> list:
         t = inside.pivot_table(index="month", columns="k", values=col, aggfunc="sum").reindex(index=nb_months, columns=range(len(ids))).fillna(0)
-        return [ints(row) for row in t.values]
+        return [[None] * len(ids) if m not in have_months else ints(row) for m, row in zip(nb_months, t.values)]
 
     now = st[st.listed == st.listed.max()]
     now = now[now.nbhd_id.notna()].assign(k=lambda t: t.nbhd_id.astype(int).map(index))
@@ -199,8 +201,8 @@ def main() -> int:
 
     years = sorted(int(v) for v in prof.year.unique())
 
-    unknown = city.month.between(*SPLIT_UNKNOWN)
-    mixed = {int(y) for y in city[unknown].month.str[:4]}  # years with a month whose split is unknown
+    unknown = pd.Series(months, index=months).between(*SPLIT_UNKNOWN)
+    mixed = {int(y) for y in city[city.month.between(*SPLIT_UNKNOWN)].month.str[:4]}  # years with a month whose split is unknown
 
     def hours(y: int, weekend: int) -> dict:
         t = prof[(prof.year == y) & (prof.weekend == weekend)].set_index("hour").reindex(range(24)).fillna(0)
@@ -212,9 +214,11 @@ def main() -> int:
     out = {
         "built": pd.Timestamp.today().date().isoformat(),
         "bike": {
-            "months": months, "trips": ints(city.trips), "member": ints(city.member.where(~unknown)), "casual": ints(city.casual.where(~unknown)),
+            "months": months, "trips": ints(city_idx.trips),
+            "member": ints(city_idx.member.where(~unknown)), "casual": ints(city_idx.casual.where(~unknown)),
             "split_unknown": list(SPLIT_UNKNOWN),
-            "round": ints(city["round"]), "ebike": ints(city.ebike), "modelled": ints(city.modelled), "minutes": ints(city.minutes),
+            "round": ints(city_idx["round"]), "ebike": ints(city_idx.ebike),
+            "modelled": ints(city_idx.modelled), "minutes": ints(city_idx.minutes),
             "stations": ints(active), "located": nums(located * numbered, 4),
         },
         "profile": {"years": years, "weekday": [hours(y, 0) for y in years], "weekend": [hours(y, 1) for y in years]},

@@ -49,7 +49,8 @@ How each source is shaped for comparison:
              The page's points short of 40% canopy and absolute temperature
              restate canopy and heat, so they are left out
   transport  Bike Share trips started at the neighbourhood's stations per 1,000
-             residents of 2021, by complete year from 2019, and its docks today. A
+             residents of 2021, by complete year from 2019 (a year in progress or
+             missing a month in the source is left out), and its docks today. A
              neighbourhood with no station in the year (58 had one in 2019, 140 in
              2025) has no figure, not 0: a 0 is true, but with 77 of them in 2021 the
              median of a group of neighbourhoods said whether most had a station, not
@@ -297,7 +298,9 @@ def transport(b: Book):
     pop = pd.Series(t["pop"], dtype=float)
     months = t["nb"]["months"]
     starts = pd.DataFrame(t["nb"]["starts"], index=months)
-    years = [y for y in sorted({int(m[:4]) for m in months}) if sum(m.startswith(str(y)) for m in months) == 12]
+    known = set(starts.index[starts.notna().any(axis=1)])
+    # only years with all 12 calendar months published (a year in progress or with a source gap is left out)
+    years = [y for y in sorted({int(m[:4]) for m in known}) if sum(f"{y}-{mo:02d}" in known for mo in range(1, 13)) == 12]
     by_year = [starts[starts.index.str.startswith(str(y))].sum() for y in years]
     served = [int((s > 0).sum()) for s in by_year]
     # no trip started in the year: no station then, and no figure (see the docstring)
