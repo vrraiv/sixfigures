@@ -1,5 +1,5 @@
 {
-  "built": "2026-11-14",
+  "built": "2026-12-02",
   "months": [
     "2017-01",
     "2026-09"
@@ -45,8 +45,8 @@
   "stations": {
     "with_trips": 1204,
     "located": 1163,
-    "listed_now": 1067,
-    "placed_by_intersection": 88
+    "listed_now": 1076,
+    "placed_by_intersection": 84
   },
   "share_of_starts_at_a_numbered_station": {
     "2017": 0.8143,
