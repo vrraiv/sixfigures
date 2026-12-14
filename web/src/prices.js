@@ -166,7 +166,7 @@ function renderCards() {
     card("Average sale price, Central", A.Central.avg, fmtMoney),
     card("Average sale price, East", A.East.avg, fmtMoney),
   ].join("");
-  $("glance-lede").innerHTML = `The City of Toronto in ${Q[LAST]}, the latest quarter in TRREB's community reports, against the same quarter a year before; the lines show the last five years. All home types; the average is the communities' dollar volume over their sales, and the typical community median weights each community's median by its sales.`;
+  $("glance-lede").innerHTML = `The City of Toronto in ${Q[LAST]}, the latest quarter in TRREB's community reports, against the same quarter a year before, with lines for the last five years. The figures cover all home types. The average is the communities' dollar volume over their sales, and the typical community median weights each community's median by its sales.`;
 }
 
 // ---- 2. quarter by quarter ------------------------------------------------------------------------
@@ -184,12 +184,12 @@ function renderQuarters() {
       lines: [{ name: "City", color: DARK, values: A.all.avg }, { name: "West", color: MID, values: A.West.avg, dash: true },
         { name: "Central", color: ORANGE, values: A.Central.avg, dash: true }, { name: "East", color: GREY, values: A.East.avg, dash: true }] })
       + key([["City", DARK, "line"], ["West", MID, "line"], ["Central", ORANGE, "line"], ["East", GREY, "line"]]),
-    "TRREB's three Toronto regions: dollar volume over sales, as published (not adjusted for inflation)."),
+    "TRREB's three Toronto regions. Each line is dollar volume over sales, as published and not adjusted for inflation."),
     panel("Median sale price across the communities", chart({ labels: Q, fmt: fmtK, zero: false,
       lines: [{ name: "90th percentile", color: MID, values: pct(0.9), dash: true }, { name: "Median community", color: DARK, values: pct(0.5) },
         { name: "10th percentile", color: MID, values: pct(0.1), dash: true }] })
       + key([["Median community", DARK, "line"], ["10th and 90th percentiles", MID, "line"]]),
-    "Each quarter's community medians, as TRREB publishes them (none where a community had two sales or fewer)."),
+    "Each quarter's community medians, as TRREB publishes them. There is no median where a community had two sales or fewer."),
   ].join("");
 }
 
@@ -250,7 +250,7 @@ function renderCorr() {
       <span class="cl-bar"><span class="cl-zero"></span><span class="cl-fill" style="${r >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;background:${rColor(r)}"></span></span>
       <span class="cl-val">${fmtR(r)}</span></button></li>`;
   }).join("");
-  $("corr-lede").innerHTML = `How closely ${lc(describe(base))} follows each 2021 Census measure across the neighbourhoods (Spearman rank correlation, as on the Census Insights page: 1, the same order; −1, the reverse). Choose one to see its neighbourhoods.`;
+  $("corr-lede").innerHTML = `How closely ${lc(describe(base))} follows each 2021 Census measure across the neighbourhoods. The measure is Spearman's rank correlation, as on the Census Insights page, on which 1 means the same order and −1 the reverse. Choose one to see its neighbourhoods.`;
   const c = state.sx, xs = census.measures[c].values["2021"];
   const idx = nbhd.map((_, i) => i).filter((i) => xs[i] != null && vs[i] != null);
   const sx = idx.map((i) => xs[i]).sort((a, b) => a - b), sy = idx.map((i) => vs[i]).sort((a, b) => a - b);
@@ -308,11 +308,11 @@ function renderCensusCheck() {
     <div class="sc-xticks">${q.map((f) => `<span style="left:${f * 100}%">${fmtSPct(xa + f * (xb - xa))}</span>`).join("")}</div>
     <div class="sc-x">TRREB median sale price against the City's typical median, change ${Q[s0.ks[0]]}${s0.ks.length > 1 ? `–Q${qNum(s0.ks.at(-1))}` : ""} to ${Q[s1.ks[0]]}–Q${qNum(s1.ks.at(-1))}</div>`;
   const r = spearman(xs, ys);
-  $("cc-lede").innerHTML = `Each neighbourhood's change in TRREB's median sale price relative to the City's, around the census (Q1 to Q3 of the census year; Q4 for 2011, the first quarter in the reports), against its change in the census median value of owned dwellings relative to the City's. ${a}–${b}: Spearman <b>${fmtR(r?.r)}</b> across ${idx.length} neighbourhoods. The axes end at the 1st and 99th percentiles.`;
+  $("cc-lede").innerHTML = `Each neighbourhood's change in TRREB's median sale price relative to the City's, around the census, against its change in the census median value of owned dwellings relative to the City's. Around the census means Q1 to Q3 of the census year, or Q4 for 2011, the first quarter in the reports. For ${a}–${b}, the Spearman correlation is <b>${fmtR(r?.r)}</b> across ${idx.length} neighbourhoods. The axes end at the 1st and 99th percentiles.`;
 }
 
-$("method-note").textContent = `Community figures for a year pool its quarters: sales add, and the median is the quarterly medians weighted by their sales (on a log scale); `
-  + `a community with fewer than ${MIN_SALES} sales in the year has none. Changes compare the same quarters. The City's typical median weights each community's median by its sales. `
+$("method-note").textContent = `Community figures for a year pool its quarters: sales add, and the median is the quarterly medians weighted by their sales on a log scale. `
+  + `A community with fewer than ${MIN_SALES} sales in the year has no median. Changes compare the same quarters. The City's typical median weights each community's median by its sales. `
   + "Per-household rates divide by the private households at the census nearest the year (2011 to 2013, 2016 to 2018, then 2021). Map classes are sixths of the communities.";
 
 function render() {
