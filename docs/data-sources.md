@@ -3,37 +3,36 @@
 For every dataset the site uses, its update cadence and the update schedule, see
 [data-catalogue.md](data-catalogue.md).
 
-A catalogue of the data beyond the census profiles already in the pipeline, what
-each would do for the forecasts, and the order to ingest it in. Checked
-2026-10-30: every table number, dataset and file below was looked up then
-(StatCan's Web Data Service, the City's CKAN API, Borealis), not taken from
-memory. Anything not confirmed says so.
+This document catalogues the data beyond the census profiles already in the pipeline, what each
+source would do for the forecasts, and the order to ingest it in. Every table number, dataset
+and file below was looked up on 2026-10-30, in StatCan's Web Data Service, the City's CKAN API
+and Borealis, not taken from memory. Anything not confirmed says so.
 
 ## What the model needs
 
-- **Targets.** The 27 measures on the maps (`pipeline/measures.py`): incomes,
-  low income and transfers, housing costs and tenure, dwelling types and age,
-  education, mobility, immigration, age groups. Also the elementary school
-  score (Grade 3 and 6 test results, below), on its own annual timeline.
-- **Panel unit.** Two candidates:
-  - *The City's 158 neighbourhoods.* Constant across every census already:
-    each year's DAs carry a 158-model neighbourhood, and `insights.json` has
-    the 2011, 2016 and 2021 figures, validated against the City's 2021 profile.
-    Cheap, and every source below can be summed to it.
-  - *2021 DAs.* About 3,700 units. Finer, but each earlier census has to be
-    carried onto 2021 boundaries through the correspondence files (we have
-    2016-2021 and 2016-2011; 2006-2011 is a manual download), and small-area
-    noise is large (the 2011 NHS zeroes small cells).
-- **Backtest.** Fit on 2006, 2011 and 2016, forecast 2021, score against the
-  2021 Census. The 2020 income year is pandemic-affected (CERB), which the
-  score has to be read with.
-- **Live horizon.** Forecast 2025 to 2027 from 2021. The 2026 Census will score
-  it: Statistics Canada plans all major 2026 releases by December 2027, first
-  population and dwelling counts (expected early 2027); check the
-  [release schedule](https://www.statcan.gc.ca/sites/default/files/documents/2026-09/census-2026-key-content-release-schedule.pdf)
+- **Targets:** The 27 measures on the maps (`pipeline/measures.py`) cover incomes, low income
+  and transfers, housing costs and tenure, dwelling types and age, education, mobility,
+  immigration, and age groups. The elementary school score (Grade 3 and 6 test results, below)
+  is also a target, on its own annual timeline.
+- **Panel unit:** There are two candidates.
+  - *The City's 158 neighbourhoods.* These are already constant across every census: each
+    year's DAs carry a 158-model neighbourhood. `insights.json` has the 2011, 2016 and 2021
+    figures, validated against the City's 2021 profile. The unit is cheap; every source below
+    can be summed to it.
+  - *2021 DAs.* At about 3,700 units, these are finer, but each earlier census has to be
+    carried onto 2021 boundaries through the correspondence files, and small-area noise is
+    large, since the 2011 NHS zeroes small cells. The 2016-2021 and 2016-2011 correspondence
+    files are in hand; 2006-2011 is a manual download.
+- **Backtest:** Fit on 2006, 2011 and 2016, forecast 2021 and score against the 2021 Census.
+  The 2020 income year is pandemic-affected (CERB), and the score has to be read with that in
+  mind.
+- **Live horizon:** Forecast 2025 to 2027 from 2021, to be scored by the 2026 Census.
+  Statistics Canada plans all major 2026 releases by December 2027, starting with population
+  and dwelling counts, which are expected in early 2027. Check the [release
+  schedule](https://www.statcan.gc.ca/sites/default/files/documents/2026-09/census-2026-key-content-release-schedule.pdf)
   for the income and housing dates.
 
-Each source below has a **role**:
+Each source below has a role:
 
 | Role | Meaning |
 |---|---|
@@ -42,10 +41,10 @@ Each source below has a **role**:
 | City anchor | City- or metro-wide annual series that pins the overall level |
 | Validation | Checks a result; not a model input |
 
-and an **origin** flag for the backtest: **known** if it was available at the
-forecast origin (2016 data for a 2016-to-2021 forecast), **oracle** if it is
-only known after the fact (permits issued 2016-2021). A backtest using oracle
-drivers is a conditional forecast, and has to be scored and labelled that way.
+Each source also has an origin flag for the backtest. A source is "known" if it was available
+at the forecast origin, such as 2016 data for a 2016-to-2021 forecast, and "oracle" if it is
+only known after the fact, such as permits issued 2016-2021. A backtest using oracle drivers is
+a conditional forecast and has to be scored and labelled that way.
 
 ## Catalogue
 
@@ -65,10 +64,10 @@ City-level permits come from the City's data, not 34-10-0292. Each pull records
 its retrieval date, as `cpi.json` does, because population estimates and
 T1FF figures are revised.
 
-Not available openly: T1 Family File income **below the CMA** (by census tract
-or postal area) is a custom request to StatCan's Income Statistics Division,
-probably paid. It would be the best annual driver for the income measures, so
-it's worth an enquiry, but the plan doesn't depend on it.
+T1 Family File income below the CMA, by census tract or postal area, is not available openly.
+It is a custom request to StatCan's Income Statistics Division and is likely paid. It would be
+the best annual driver for the income measures, so it is worth an enquiry, but the plan does
+not depend on it.
 
 ### City of Toronto Open Data (CKAN API: scripted)
 
@@ -96,11 +95,11 @@ it's worth an enquiry, but the plan doesn't depend on it.
 | TTC routes and schedules (GTFS); transit-oriented communities | `ttc-routes-and-schedules`, `transit-oriented-communities` | current | stops, sites | Driver (new rapid transit near a DA) | known for opened lines | |
 | Neighbourhood Profiles 2021 (158 model) | `neighbourhood-profiles` | 2021 | 158 neighbourhoods | Validation (already used) | | |
 
-Permits need care: deduplicate by permit number across revisions, choose the
-date that assigns units to a year (issued or completed; completed is closer to
-when people move in), and check that old GEO_IDs still match today's address
-points, since the 2000-2016 file may differ in schema and retired addresses
-won't match.
+Permits need care: deduplicate by permit number across revisions, choose the date that assigns
+units to a year, and check that old GEO_IDs still match today's address points. The date can be
+the issued or the completed one, and completed is closer to when people move in. The GEO_ID
+check is needed because the 2000-2016 file may differ in schema and retired addresses will not
+match.
 
 ### Earlier censuses (Borealis, Data Liberation Initiative copies)
 
@@ -109,9 +108,9 @@ won't match.
 | 2006 Census Profile, Canada to DAs | `94-581-XCB2006002.IVT`, Borealis file 27195 (doi:10.5683/SP3/RFXZIF), 237,696,851 B, public | 2006 (income year 2005), mandatory long form | DA (2006 boundaries) | Target history: a fourth census, and the only pre-2016 one without the NHS's non-response gaps | Sampled at five offsets: data throughout, header signature valid (the damaged 2011 file was zeros). Downloaded (MD5 checked) and read: 3,556 Toronto DAs (`pipeline/profile2006.py`) |
 | 2006 DA boundaries (`gda_000a06a_e.zip`, digital); 2011-2006 DA correspondence (`2011_92-156_DALand_ADsup_txt.zip`) | StatCan `www12` | 2006 | DA | Joins 2006 DAs to neighbourhoods; checks the join against 2011 | Manual browser download (bot challenge). Done: `pipeline/census2006.py` -> `pipeline/census/nbhd_2006.csv`; all 3,519 unchanged DAs match their 2011 neighbourhood |
 
-With 2006, the backtest can fit on two intervals (2006-2011, 2011-2016) and
-score the third. The 2006 profile has income in 2005 dollars, and rent, values
-and costs in 2006 dollars; `cpi.json` has both years (added for Census Insights).
+With 2006, the backtest can fit on two intervals, 2006-2011 and 2011-2016, and score the third.
+The 2006 profile has income in 2005 dollars, and rent, values and costs in 2006 dollars.
+`cpi.json` has both years, which were added for Census Insights.
 
 ### CMHC (scripted: `download.py`, `pipeline/cmhc.py`)
 
@@ -121,15 +120,16 @@ and costs in 2006 dollars; `cpi.json` has both years (added for Census Insights)
 | Starts, completions, under construction | [monthly CSD tables](https://www.cmhc-schl.gc.ca/en/professionals/housing-markets-data-and-research/housing-data/data-tables/housing-market-data/starts-completions-under-construction-census-subdivisions) | monthly, January 2021 on (2020 from the previous-year columns; March 2021 not online, rebuilt from year-to-date totals); by dwelling type from 2023 | CSD (Toronto) | City anchor (new supply) | oracle in backtest |
 | Survey zone boundaries (2017) | CMHC's RMS 2017 geodatabase, as hosted by the `cmhc` R package's author | 2017 (zone names unchanged 2010-2025) | zones | Zone-to-neighbourhood lookup | |
 
-Zones are CMHC's: `zone_nbhd.csv` gives each neighbourhood's 2021 renter households
-by zone (152 of 158 sit at least 90% in one), and `rms_nbhd.csv` weights the zone
-figures by them, so neighbourhoods in one zone share a value. The survey covers
-purpose-built rental only (2021: 269,975 units against 558,172 renter households).
-The HMIP's census-tract and CMHC-neighbourhood breakdowns return server errors for
-this table, and zone figures stop before 2010 (metro and City totals only). The 2017
-boundaries hold from 2012: that year about 2,800 units moved from Scarborough East to
-Central, so 2010-2011 use the two zones combined. The export matches CMHC's published
-2025 Toronto tables.
+The zones are CMHC's: `zone_nbhd.csv` gives each neighbourhood's 2021 renter households by
+zone, and 152 of the 158 neighbourhoods sit at least 90% in one zone. `rms_nbhd.csv` weights
+the zone figures by these households, so neighbourhoods in one zone share a value. The survey
+covers only purpose-built rental, which in 2021 meant 269,975 units against 558,172 renter
+households.
+
+The HMIP's census-tract and CMHC-neighbourhood breakdowns return server errors for this table.
+Before 2010 there are no zone figures, only metro and City totals. The 2017 boundaries hold
+from 2012, the year in which about 2,800 units moved from Scarborough East to Central, so
+2010-2011 use the two zones combined. The export matches CMHC's published 2025 Toronto tables.
 
 ### Ontario Ministry of Education (data.ontario.ca: scripted, `download.py`, `pipeline/schools.py`)
 
@@ -143,107 +143,108 @@ Central, so 2010-2011 use the two zones combined. The export matches CMHC's publ
 |---|---|---|---|---|---|
 | Achievement Results, Grade 3 and Grade 6: each school's share of fully participating students at the provincial standard in reading, writing and math (`pctOverall*_L34`) | [open data](https://www.eqao.com/about-eqao/open-data/), one zip per grade and school year, used under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario) (EQAO's Intellectual Property Use Policy). Cloudflare blocks scripted downloads, so the zips go into `pipeline/raw/eqao/` by hand | 2024-25 (the match) and 2025-26 | school (the Ministry's school number) | Target for 2026: the 2025-to-2026 score and the 2026-to-2027 forecast | test results known to the test year |
 
-EQAO's 2024-25 file reproduces every Ministry 2024-25 Toronto score exactly, so its
-2025-26 scores stand in for the Ministry's file, which doesn't have them yet
+EQAO's 2024-25 file reproduces every Ministry 2024-25 Toronto score exactly, so its 2025-26
+scores stand in for the Ministry's file, which does not have them yet
 (`pipeline/schools/eqao_2026.csv`; see the forecast spec).
 
-No tests were written in 2020 or 2021: the 2019-20 and 2020-21 files repeat the
-2018-19 results (`schools.py` checks that they match value for value). Grade 9
-math was two tests (academic and applied) until 2019 and one since, so the score
-uses Grades 3 and 6 only: the mean of the six results, over the English public and
-Catholic elementary schools without a special condition (about 410-430 of about
-630 in the City report all six each year). No attendance areas are published (the
-City's school "district" layers are trustee wards), so `by_nbhd.csv` gives the
-score two ways: from each DA's nearest public and Catholic schools, weighted by
-children (all 158 neighbourhoods; the primary target), and from the schools inside
-the neighbourhood (140-142 of 158). The two correlate 0.89-0.92 by year. Between
-the 2019 and 2025 tests, neighbourhood scores correlate 0.84 (nearest) and 0.82
-(inside), schools 0.67; against the log of 2021 median household income, about
+No tests were written in 2020 or 2021: the 2019-20 and 2020-21 files repeat the 2018-19
+results, and `schools.py` checks that they match value for value. Grade 9 math was two tests,
+academic and applied, until 2019 and one since, so the score uses Grades 3 and 6 only. It is
+the mean of the six results over the English public and Catholic elementary schools without a
+special condition. Each year, about 410-430 of about 630 in the City report all six.
+
+No attendance areas are published; the City's school "district" layers are trustee wards.
+`by_nbhd.csv` therefore gives the score two ways. The first is from each DA's nearest public
+and Catholic schools, weighted by children, which covers all 158 neighbourhoods and is the
+primary target. The second is from the schools inside the neighbourhood, which covers 140-142
+of 158. The two correlate 0.89-0.92 by year. Between the 2019 and 2025 tests, neighbourhood
+scores correlate 0.84 on the nearest schools and 0.82 on the schools inside, and school scores
+correlate 0.67. Against the log of 2021 median household income, the correlation is about
 0.56-0.58.
 
-The low-income and parents-without-a-degree shares are not annual: the Ministry
-derives them from Statistics Canada census data for the areas of students' postal
-codes. Their distribution changes in the 2022-23 file (low income tops out at 45%
-instead of about 70%, and many more schools sit at 10%), which suggests a switch from
-the 2016 to the 2021 Census; the Ministry's page doesn't name the vintage. A
-2016-to-2021 backtest should use only the files before 2022-23.
+The low-income and parents-without-a-degree shares are not annual: the Ministry derives them
+from Statistics Canada census data for the areas of students' postal codes. Their distribution
+changes in the 2022-23 file, where low income tops out at 45% instead of about 70% and many
+more schools sit at 10%. This suggests a switch from the 2016 to the 2021 Census, although the
+Ministry's page does not name the vintage. A 2016-to-2021 backtest should use only the files
+before 2022-23.
 
 ### Neighbourhood layers (`pipeline/places.py`; `make layers`)
 
-Checked and ingested 2026-11-11. Each layer is placed with `pipeline/places.py`:
-point-in-polygon in the 2021 DAs (StatCan's boundary file when on disk, else the
-committed `toronto_da.pmtiles` at z13, with points in the slivers between tile
-pieces snapped to the nearest DA within 2 m), and DAs in neighbourhoods by
-`common.json`. Each script's docstring and `manifest.json` hold its checks.
+These layers were checked and ingested on 2026-11-11. Each is placed with `pipeline/places.py`,
+which puts points in the 2021 DAs by point-in-polygon and DAs in neighbourhoods by
+`common.json`. For the DAs, it uses StatCan's boundary file when that is on disk and otherwise
+the committed `toronto_da.pmtiles` at z13, with points in the slivers between tile pieces
+snapped to the nearest DA within 2 m. Each script's docstring and `manifest.json` hold its
+checks.
 
-- **Crime and traffic injuries** (`pipeline/crime.py` → `pipeline/crime/`): the
-  police files in the City table above, by neighbourhood and year, with five-year
-  rates per 100,000 on 2021 population. The neighbourhood is the police's own
-  (assigned from the true location), not the intersection-offset point, so there is
-  no DA table. Sexual assaults are not in the file. Firearm discharges are
-  under-recorded before 2015; KSI's latest year fills in over a year or more.
+- **Crime and traffic injuries** (`pipeline/crime.py` → `pipeline/crime/`): the police files in
+  the City table above, by neighbourhood and year, with five-year rates per 100,000 on 2021
+  population. The neighbourhood is the police's own, assigned from the true location rather
+  than from the intersection-offset point, so there is no DA table. Sexual assaults are not in
+  the file. Firearm discharges are under-recorded before 2015; KSI's latest year fills in over
+  a year or more.
 - **Deprivation and food premises** (`pipeline/health.py` → `pipeline/health/`):
-  - **CIMD 2021**, Ontario index (StatCan 45-20-0001, corrected 2024-10-22), by DA
-    and neighbourhood (population-weighted mean scores and the share in Ontario's
-    top quintile). Statistics Canada Open Licence. 17 Toronto DAs are dropped or
-    suppressed.
-  - **ON-Marg 2021** (Public Health Ontario and St. Michael's): same shape, r 0.84
-    to 0.96 with CIMD's matching dimensions. Its terms allow non-commercial use with
-    credit and forbid modifying the content without permission, so its values go to
-    `pipeline/out/` and are not committed until that is settled.
-  - **DineSafe**: establishments, inspections, outcomes and infractions by
-    neighbourhood and year.
-  - **OCHPP** chronic-disease tables (diabetes, asthma, COPD, high blood pressure,
-    mental health visits, premature mortality, on the 158 neighbourhoods) open only
-    after a click-through agreement limiting use to non-profit health and wellbeing
-    purposes, so they are not fetched.
+  - **CIMD 2021**, Ontario index (StatCan 45-20-0001, corrected 2024-10-22), by DA and
+    neighbourhood, as population-weighted mean scores and the share in Ontario's top quintile.
+    It is under the Statistics Canada Open Licence. 17 Toronto DAs are dropped or suppressed.
+  - **ON-Marg 2021** (Public Health Ontario and St. Michael's) has the same shape and
+    correlates with CIMD's matching dimensions at r 0.84 to 0.96. Its terms allow
+    non-commercial use with credit and forbid modifying the content without permission, so its
+    values go to `pipeline/out/` and are not committed until that is settled.
+  - **DineSafe:** establishments, inspections, outcomes and infractions by neighbourhood and
+    year.
+  - **OCHPP** chronic-disease tables, which cover diabetes, asthma, COPD, high blood pressure,
+    mental health visits and premature mortality on the 158 neighbourhoods, open only after a
+    click-through agreement limiting use to non-profit health and wellbeing purposes, so they
+    are not fetched.
 
 - **Short-term rentals** (`pipeline/rentals.py` → `pipeline/rentals/`):
-  - **Inside Airbnb** Toronto `listings.csv.gz`, CC BY 4.0 (credit "Source: Inside
-    Airbnb, Toronto, <dates>"). The page lists four quarterly scrapes (2025-12-12 to
-    2026-09-16); unlisted monthly files back to 2022-08 still answer at the URL
-    pattern but aren't used (older data is by request). Points are moved up to
-    150 m, so neighbourhoods only (93% of listings with a registration number fall in
-    the registered address's neighbourhood). Listings, room types, short-term (minimum
-    stay under 28 nights; 39% of listings), active (reviewed in the last 12 months),
-    Inside Airbnb's estimated nights, median price (none in 2025-12-12), multi-listing
-    hosts. The 2026-03-19 scrape is about 30% smaller than the others.
-  - **City registrations**: by ward and by neighbourhood (addresses matched, 99.7%),
-    against the latest snapshot: 8,586 registrations vs 8,554 short-term listings, and
-    93% of those listings show a registered number. Not a count of unregistered
-    rentals: one registration can cover several listings and platforms.
+  - **Inside Airbnb** Toronto `listings.csv.gz`, CC BY 4.0 (credit "Source: Inside Airbnb,
+    Toronto, <dates>"). The page lists four quarterly scrapes, from 2025-12-12 to 2026-09-16.
+    Unlisted monthly files back to 2022-08 still answer at the URL pattern but are not used;
+    older data is by request. Points are moved up to 150 m, so the layer is by neighbourhood
+    only; 93% of listings with a registration number fall in the registered address's
+    neighbourhood. The layer has listings, room types, short-term listings (a minimum stay
+    under 28 nights, 39% of listings), active listings (reviewed in the last 12 months), Inside
+    Airbnb's estimated nights, median price (none in 2025-12-12) and multi-listing hosts. The
+    2026-03-19 scrape is about 30% smaller than the others.
+  - **City registrations:** by ward and by neighbourhood, with 99.7% of addresses matched. The
+    latest snapshot has 8,586 registrations against 8,554 short-term listings, and 93% of those
+    listings show a registered number. This comparison is not a count of unregistered rentals,
+    because one registration can cover several listings and platforms.
 
-- **Mayoral elections** (`pipeline/elections.py` → `pipeline/elections/`): the 2022
-  election and 2023 by-election by poll, 2021 DA and neighbourhood. Subdivisions are
-  split over DAs by estimated population (each DA's 2021 population spread by its
-  address points). Mail-in and advance polls (24% of 2022 votes, 22% in 2023) have no
-  boundary and are allocated within the ward, each candidate by their election-day
-  votes; the 2023 long-term care poll goes to its buildings' polygons. `turnout_day`
-  leaves the special polls out. Turnout against 2021 median household income: r 0.44
-  (2022) and 0.60 (2023) by neighbourhood. 2026 results are posted but its
-  subdivisions were renumbered and have no boundaries or voter statistics yet.
-  Elections Canada's 2025 poll results can be fetched by script, but no 2025
-  polling-division boundaries are published; Elections Ontario's are PDF only.
+- **Mayoral elections** (`pipeline/elections.py` → `pipeline/elections/`): the 2022 election
+  and 2023 by-election by poll, 2021 DA and neighbourhood. Subdivisions are split over DAs by
+  estimated population, that is, each DA's 2021 population spread by its address points.
+  Mail-in and advance polls, which account for 24% of 2022 votes and 22% in 2023, have no
+  boundary and are allocated within the ward, each candidate by their election-day votes; the
+  2023 long-term care poll goes to its buildings' polygons. `turnout_day` leaves the special
+  polls out. By neighbourhood, turnout correlates with 2021 median household income at r 0.44
+  in 2022 and 0.60 in 2023. The 2026 results are posted, but the subdivisions were renumbered
+  and have no boundaries or voter statistics yet. Elections Canada's 2025 poll results can be
+  fetched by script, but no 2025 polling-division boundaries are published; Elections Ontario's
+  are PDF only.
 
-- **Trees and heat** (`pipeline/trees.py` → `pipeline/trees/`): street trees and
-  2018 canopy share by DA and neighbourhood, and Landsat 8/9 Collection 2 Level-2
-  summer surface temperature from Microsoft Planetary Computer's STAC (anonymous SAS
-  token; USGS's AWS bucket is requester-pays). June-August 2022-2025, 11 passes at
-  least 90% clear over Toronto. USGS's ST_B10 is empty over ~28% of the city (missing
-  emissivity data), so LST is recomputed from the product's radiance and atmosphere
-  bands with NDVI emissivity (0.58 C cooler than ST_B10 where both exist, sd 0.89).
-  Per DA: median over passes of the mean (`lst_c`), and of the difference from each
-  pass's city mean (`lst_anom`: r -0.69 with canopy share, -0.19 with median household
-  income). Canopy share, not street trees per ha (r +0.16 with `lst_anom`), is the
-  measure for heat. Needs `rasterio`.
-  - **The package's "2008 Tree Canopy Study" file is not 2008 data.** `cotlandcover.rar`
-    (617 MB, RAR5; `bsdtar` opens it) is the 2018 land cover again, undissolved: its class
-    areas equal the 2018 geodatabase's to 0.01 km2 and its tree area by DA correlates
-    0.9999 with it (read as NAD27 MTM 10). Checked 2026-11-11; it isn't fetched.
-  - **Canopy change 2008 to 2018** therefore uses the City's 2008 totals by
-    neighbourhood (above). The 2008 map has one tree class and the 2018 map splits tree
-    from shrub by LiDAR height, so the city's change is -2.0 points (2018 as trees) or
-    +2.7 (trees and shrubs); the study's sampled headline is +1.8. The two readings'
+- **Trees and heat** (`pipeline/trees.py` → `pipeline/trees/`): street trees and 2018 canopy
+  share by DA and neighbourhood, and Landsat 8/9 Collection 2 Level-2 summer surface
+  temperature from Microsoft Planetary Computer's STAC, which takes an anonymous SAS token;
+  USGS's AWS bucket is requester-pays. The temperature comes from 11 passes in June-August
+  2022-2025 that were at least 90% clear over Toronto. USGS's ST_B10 is empty over ~28% of the
+  city, where emissivity data are missing, so LST is recomputed from the product's radiance and
+  atmosphere bands with NDVI emissivity. The result is 0.58 C cooler than ST_B10 where both
+  exist (sd 0.89). Per DA, the layer holds the median over passes of the mean (`lst_c`) and of
+  the difference from each pass's city mean (`lst_anom`), which has r -0.69 with canopy share
+  and -0.19 with median household income. Canopy share, not street trees per ha (r +0.16 with
+  `lst_anom`), is the measure for heat. The script needs `rasterio`.
+  - **The package's "2008 Tree Canopy Study" file is not 2008 data.** `cotlandcover.rar`, a
+    617 MB RAR5 archive that `bsdtar` opens, is the 2018 land cover again, undissolved. Its
+    class areas equal the 2018 geodatabase's to 0.01 km2; read as NAD27 MTM 10, its tree area
+    by DA correlates 0.9999 with it. It was checked on 2026-11-11 and is not fetched.
+  - **Canopy change 2008 to 2018** therefore uses the City's 2008 totals by neighbourhood
+    (above). The 2008 map has one tree class, while the 2018 map splits tree from shrub by
+    LiDAR height, so the city's change is -2.0 points with 2018 counted as trees only, or +2.7
+    with trees and shrubs; the study's sampled headline is +1.8. The two readings'
     neighbourhood changes correlate 0.87, so the page shows change against the city's.
 
 ### Not pursued
@@ -254,45 +255,42 @@ DLI-licensed.
 
 ## Ingestion plan
 
-Raw downloads go to `pipeline/raw/` (ignored by git), with source, retrieval
-date and checksum recorded; derived, model-ready tables go to
-`pipeline/out/model/` keyed by year and by neighbourhood (and DA where the
-source allows). Every script prints its own checks, as the census scripts do.
+Raw downloads go to `pipeline/raw/`, which git ignores, with their source, retrieval date and
+checksum recorded. Derived, model-ready tables go to `pipeline/out/model/`, keyed by year and
+by neighbourhood, and by DA where the source allows. Every script prints its own checks, as the
+census scripts do.
 
-1. **StatCan series** (`pipeline/series.py`, one WDS fetcher for all tables):
-   17-10-0155, 11-10-0239, 14-10-0459, 34-10-0292, and `cpi.json` extended to
-   every year from 2005. Small: committed as CSVs with retrieval dates. A day.
-2. **City permits to DAs** (`pipeline/permits.py`): both cleared-permit files
-   and active permits, deduplicated, matched by GEO_ID to the address points
-   already downloaded for search, summed to DA and neighbourhood by year,
-   units created and lost by structure type. The GEO_ID match rate by year
-   decides whether the 2000-2016 file is usable. The biggest single driver
-   for dwelling change.
-3. **City housing stock and pipeline** (`pipeline/city_layers.py`): apartment
-   registration, affordable and social housing, rental demolition and
-   replacement, development applications; same address matching.
-4. **2006 Census** (done: `pipeline/profile2006.py` reads the IVT with
-   pyivt; `pipeline/census2006.py` places the DAs with the 2006
-   boundaries and aggregates the measures to neighbourhoods as `insights.py`
-   does for 2011-2021).
-5. **CMHC** (done: `make cmhc` fetches new editions and rebuilds
-   `pipeline/cmhc/`): City starts, completions and under construction by
-   month; rents and vacancy by zone and year, with a zone-to-neighbourhood
-   lookup.
-6. **Exploratory drivers** (crime rates, short-term rentals, transit): only if
+1. **StatCan series** (`pipeline/series.py`, one WDS fetcher for all tables): 17-10-0155,
+   11-10-0239, 14-10-0459, 34-10-0292, and `cpi.json` extended to every year from 2005. These
+   are small, so they are committed as CSVs with retrieval dates. Ingesting them is a day's
+   work.
+2. **City permits to DAs** (`pipeline/permits.py`): both cleared-permit files and active
+   permits are deduplicated, matched by GEO_ID to the address points already downloaded for
+   search, and summed to DA and neighbourhood by year as units created and lost by structure
+   type. The GEO_ID match rate by year decides whether the 2000-2016 file is usable. Permits
+   are the biggest single driver for dwelling change.
+3. **City housing stock and pipeline** (`pipeline/city_layers.py`): apartment registration,
+   affordable and social housing, rental demolition and replacement, and development
+   applications, with the same address matching.
+4. **2006 Census:** Done. `pipeline/profile2006.py` reads the IVT with pyivt, and
+   `pipeline/census2006.py` places the DAs with the 2006 boundaries and aggregates the measures
+   to neighbourhoods as `insights.py` does for 2011-2021.
+5. **CMHC:** Done. `make cmhc` fetches new editions and rebuilds `pipeline/cmhc/`, which holds
+   City starts, completions and under construction by month, and rents and vacancy by zone and
+   year, with a zone-to-neighbourhood lookup.
+6. **Exploratory drivers:** crime rates, short-term rentals and transit, to be ingested only if
    the first model leaves error that they could plausibly explain.
-7. **School results** (done: `make schools` rebuilds `pipeline/schools/`): EQAO
-   results and school demographics by school and year, and the Grade 3 and 6
-   score by neighbourhood and test year.
+7. **School results:** Done. `make schools` rebuilds `pipeline/schools/`, which holds EQAO
+   results and school demographics by school and year, and the Grade 3 and 6 score by
+   neighbourhood and test year.
 
 ## Decisions before modelling
 
-Settled for the first models in [forecast-spec.md](forecast-spec.md).
+These decisions were settled for the first models in [forecast-spec.md](forecast-spec.md).
 
 
-- **Panel unit**: neighbourhoods first (recommended: constant geography,
-  validated, fast), DAs later if the neighbourhood model works.
-- **Backtest**: 2016-to-2021 with known-at-origin drivers only, and a second,
-  conditional run with permits as oracle drivers, reported separately.
-- **2006**: whether to add it (item 4), which doubles the history the backtest
-  can learn from.
+- **Panel unit:** neighbourhoods first, recommended because their geography is constant, their
+  figures are validated and they are fast, and DAs later if the neighbourhood model works.
+- **Backtest:** 2016-to-2021 with known-at-origin drivers only, and a second, conditional run
+  with permits as oracle drivers, reported separately.
+- **2006:** whether to add it (item 4), which doubles the history the backtest can learn from.
