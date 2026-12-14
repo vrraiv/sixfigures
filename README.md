@@ -63,9 +63,9 @@ until the landing page took that address. The landing page sends old map links, 
 `/#m=rent&y=2021`, on to `/census/`.
 
 Every page carries the same header: a small map of the city and the site's name, two rows of
-links, and Home and About. Topics has the pages about one subject, which are Census, Schools,
+links, and Home and About. Topics has the pages about one subject: Census, Schools,
 Housing, Sale prices, Safety, Trees and Getting around. Tools has the pages that work across
-subjects, which are the Data Explorer, the Neighbourhood Explorer and Experiments. A section with pages of its own shows
+subjects: Data Explorer, Neighbourhood Explorer and Experiments. A section with pages of its own shows
 them in a third row. Census has the 2021 · 2016 map, the 2011 map and Census Insights. The
 Neighbourhood Explorer has Compare and A–Z, which also covers the neighbourhood pages.
 Experiments has About, Forecast method, School forecasts, Dwelling-value forecasts, Fourplex
@@ -188,7 +188,7 @@ and whose uses a second City map, which gives a point and a height for each of 1
 trees that its software finds in aerial laser scans, on public and private land. It is read by
 `pipeline/tree_points.py` and kept in `pipeline/treepoints/`. The trees' median height is
 12.8 m, and 37% are 15 m or taller. Of the trees, 41% stand on land with a public owner
-listed, of which road allowances account for 22%, parks 9% and conservation lands 7%. Tall trees, median height and the
+listed: 22% on road allowances, 9% in parks and 7% on conservation lands. Tall trees, median height and the
 share on public land can be mapped, ranked and set against income. It is a map of the larger
 trees, not a count; downtown, it finds fewer than the street-tree inventory lists. It follows
 the 2018 canopy closely, with a rank correlation of 0.95, and every point is dated 2021. It
