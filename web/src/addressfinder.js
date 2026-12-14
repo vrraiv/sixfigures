@@ -74,7 +74,7 @@ export function addressFinder(host, { nbhd, onPick, go = "Show it" }) {
   function sentence(L, r) {
     const label = `<b>${escapeHTML(r.label)}</b>${r.detail ? ` (${escapeHTML(r.detail)})` : ""}`;
     const p = places(L, r.das);
-    if (!p.length) return `${label} couldn't be placed in a neighbourhood. Try a street address.`;
+    if (!p.length) return `${label} could not be placed in a neighbourhood. Try a street address.`;
     if (p.length === 1 && p[0].also == null) return `${label} is in ${nw(name(p[0].i), ".")}`;
     if (p.length === 1) return `${label} is on a block that is mostly in ${name(p[0].i)} and partly in ${nw(name(p[0].also), ".")}`;
     return `${label} is on the edge of ${list(p.map((x) => name(x.i)), ".")}`;
@@ -89,7 +89,7 @@ export function addressFinder(host, { nbhd, onPick, go = "Show it" }) {
     try {
       L = await load();
     } catch {
-      return say("The address list didn't load. Check the connection and try again.");
+      return say("The address list did not load. Check the connection and try again.");
     }
     const res = L.index.resolve(q);
     // the lookup's messages are written for the map page

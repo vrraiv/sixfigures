@@ -30,7 +30,7 @@ const about = (v) => fmtN(Math.round(Math.abs(v) / 10) * 10);
 const more = (r) => `${Math.round(Math.abs(r - 1) * 100)}% ${r >= 1 ? "more" : "fewer"}`;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const qStart = (q) => `${MONTHS[(+q.at(-1) - 1) * 3]} ${q.slice(0, 4)}`, qEnd = (q) => `${MONTHS[+q.at(-1) * 3 - 1]} ${q.slice(0, 4)}`;
-const day = (iso) => `${+iso.slice(8)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+const day = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}, ${iso.slice(0, 4)}`;
 const before = `${qStart(Q[P0])} to ${qEnd(Q[P1])}`, after = `${qStart(Q[A0])} to ${qEnd(Q[A1])}`;
 const total = (vs, a, b) => vs.slice(a, b + 1).reduce((s, v) => s + v, 0);
 const check = (k) => D.checks.find((c) => c.key === k), placebo = (k) => D.placebos.find((c) => c.key === k);
@@ -71,7 +71,7 @@ function renderAnswer() {
     : gain ? `Our best estimate is about ${about(H.extra)} more homes proposed so far. It is too early to be sure there are any.`
     : "So far there is no sign that it has added homes, though it is too early to be sure.";
   const unsure = verdict === "unclear"
-    ? `That figure is uncertain. The true number could plausibly be anywhere from ${H.extra_lo < 0 ? `a small loss` : `about ${fmtN(H.extra_lo)}`} to nearly ${fmtN(Math.ceil(H.extra_hi / 50) * 50)}, so no gain at all can't be ruled out.`
+    ? `That figure is uncertain. The true number could plausibly be anywhere from ${H.extra_lo < 0 ? `a small loss` : `about ${fmtN(H.extra_lo)}`} to nearly ${fmtN(Math.ceil(H.extra_hi / 50) * 50)}, so no gain at all cannot be ruled out.`
     : `The true number could plausibly be anywhere from about ${fmtN(H.extra_lo)} to about ${fmtN(H.extra_hi)}.`;
   $("answer").innerHTML = `<p class="sx-head">${head}</p>
     <p>In June 2025 Toronto began allowing six homes on a house lot in eight downtown wards (${ZONING}). Everywhere else the limit stayed at four. A month later City Council also dropped the development charges and parkland levy on the fifth and sixth homes of such a building (${CHARGES}). The two changes came too close together to tell apart, so what follows is the effect of both.</p>
@@ -82,7 +82,7 @@ function renderAnswer() {
   $("cards").innerHTML = [
     card("Buildings of five or six homes proposed", fmtN(big.sixPost), `in the eight wards since June 2025, up from ${fmtN(big.sixPre)} in the two years before`),
     card(`${gain ? "Extra" : "Fewer"} homes: best estimate`, signed(H.extra), `about ${share}% of the ${fmtN(H.t1)} homes proposed there`),
-    card("It could plausibly be", `${signed(H.extra_lo)} to ${signed(H.extra_hi)}`, verdict === "unclear" ? "none at all can't be ruled out" : "homes"),
+    card("It could plausibly be", `${signed(H.extra_lo)} to ${signed(H.extra_hi)}`, verdict === "unclear" ? "none at all cannot be ruled out" : "homes"),
   ].join("");
   $("answer-fig").innerHTML = `<h3 class="sub-h">Homes proposed in multiplexes in the eight wards, every three months</h3>`
     + chart({ labels: pane.labels(), bars: pane.bars("six"), lines: [{ name: "Where they were heading without the new rule", color: ORANGE, dash: true, values: cut(D.expected_fading) }], fmt: fmtN, marks, height: 220 })
@@ -95,7 +95,7 @@ const from = Q.indexOf("2022 Q1") < 0 ? 0 : Q.indexOf("2022 Q1");
 const cut = (vs) => vs.slice(from);
 const marks = [{ at: A0 - from, label: "New rule" }];
 function renderCame() {
-  $("came-lede").innerHTML = `A building of five or six homes isn't allowed under the four-home rule, so it is the clearest sign of the new one. `
+  $("came-lede").innerHTML = `A building of five or six homes is not allowed under the four-home rule, so it is the clearest sign of the new one. `
     + `In the two years before June 2025 the eight wards saw ${fmtN(big.sixPre)} proposed, each needing special permission. They have seen ${fmtN(big.sixPost)} since. `
     + `The rest of the city had ${fmtN(big.fourPost)}, by special permission or under other rules.`;
   $("came-fig").innerHTML = `<h3 class="sub-h">Buildings of five or six homes proposed, every three months</h3>`
@@ -109,14 +109,14 @@ function renderHomes() {
   const allSix = [M.t0 / nPre, M.t1 / nPost], allFour = [M.c0 / nPre, M.c1 / nPost];
   const up = (v) => { const r = v[1] / v[0]; return Math.abs(r - 1) < 0.05 ? "about the same" : `${r > 1 ? "up" : "down"} ${Math.round(Math.abs(r - 1) * 100)}%`; };
   $("homes-lede").innerHTML = `<p>A sixplex only adds homes if it goes up where nothing, or something smaller, would have. If builders are putting up sixplexes in place of the fourplexes they had planned anyway, the gain is two homes a lot, not six. So the fair count is every home in every multiplex, large or small.</p>
-    <p>On that count the eight wards went from ${fmtN(allSix[0])} homes every three months before the new rule to ${fmtN(allSix[1])} after: ${up(allSix)}. The obvious check is the rest of the city, where the rule didn't change. It went from ${fmtN(allFour[0])} to ${fmtN(allFour[1])}: ${up(allFour)}.</p>
+    <p>On that count the eight wards went from ${fmtN(allSix[0])} homes every three months before the new rule to ${fmtN(allSix[1])} after: ${up(allSix)}. The obvious check is the rest of the city, where the rule did not change. It went from ${fmtN(allFour[0])} to ${fmtN(allFour[1])}: ${up(allFour)}.</p>
     ${catching ? `<p>That looks like the eight wards did worse. But the two parts of the city were not on the same path to begin with. Multiplexes have long been common downtown. In the suburbs they were rare until 2023, and have been spreading fast since, as the chart shows. The suburbs were catching up before the new rule and would have kept catching up without it.</p>` : ""}`;
   $("homes-fig").innerHTML = `<h3 class="sub-h">Homes proposed in multiplexes, every three months</h3>`
     + chart({ labels: cut(Q), lines: [{ name: "The eight wards where six are allowed", color: BLUE, values: cut(arms.plex_homes.six) }, { name: "The rest of the city", color: ORANGE, values: cut(arms.plex_homes.four) }], fmt: fmtN, marks, height: 200 })
     + key([["The eight wards where six are allowed", BLUE, "line"], ["The rest of the city (sixteen wards)", ORANGE, "line"]])
     + `<figcaption>The rest of the city starts near zero, passes the eight wards in 2024 and keeps climbing. Four homes were allowed everywhere from May 2023.</figcaption>`;
   $("homes-after").innerHTML = `So the question is not whether the eight wards kept up with the suburbs, but whether they did better than they were heading for. `
-    + `Before the new rule they were ${catching ? "slipping" : "gaining"} against the rest of the city by about ${Math.abs(H.slope).toFixed(0)}% every three months. Our estimate assumes that would have continued but gradually slowed, since a catch-up can't run forever. `
+    + `Before the new rule they were ${catching ? "slipping" : "gaining"} against the rest of the city by about ${Math.abs(H.slope).toFixed(0)}% every three months. Our estimate assumes that would have continued but gradually slowed, since a catch-up cannot run forever. `
     + `On that path the eight wards were heading for about ${about(H.expected)} homes. They got ${fmtN(H.t1)}.`;
 }
 
@@ -165,11 +165,11 @@ function renderEstimate() {
     + `<figcaption>Homes proposed in multiplex projects in the eight wards, divided by those in the sixteen, each quarter, over the same ratio for all of ${before}. After the by-law, the further the dark line sits above a dashed one, the more homes the eight wards got than that reading expected.</figcaption></figure>
     <ol class="sx-steps">
       <li><b>The trend before</b> (${before}, when four homes were allowed everywhere): the steady rate of change that best fits the eight wards' standing against the sixteen, quarter by quarter. It ${catching ? "falls" : "rises"} about ${Math.abs(H.slope).toFixed(0)}% a quarter.</li>
-      <li><b>Carried on, fading.</b> After the by-law the line continues, but each quarter's step is smaller than the last, so that its pace halves every ${halfLife}. A catch-up can't run forever: on this path the eight wards' standing settles at about ${Math.round(H.floor * 100)}% of where it was at the by-law.</li>
+      <li><b>Carried on, fading.</b> After the by-law the line continues, but each quarter's step is smaller than the last, so that its pace halves every ${halfLife}. A catch-up cannot run forever: on this path the eight wards' standing settles at about ${Math.round(H.floor * 100)}% of where it was at the by-law.</li>
       <li><b>Heading for.</b> Each quarter, the sixteen wards' actual homes times the standing the eight were heading for: ${fmtN(H.expected)} homes over ${after}.</li>
       <li><b>The estimate.</b> They had ${fmtN(H.t1)}: ${signed(H.extra)} homes, or ${more(H.ratio)} than they were heading for.</li>
     </ol>
-    <p><b>The fade is an assumption.</b> Nothing in this data says how quickly a catch-up runs out, so the halving every ${halfLife} is a choice, not a measurement (a companion study of <a href="/experiments/fourplex/">May 2023's fourplex by-law</a> checks that suburban ramp against the zoning map, and leaves the half-life open). What it does to the answer:</p>
+    <p><b>The fade is an assumption.</b> Nothing in this data says how quickly a catch-up runs out, so the halving every ${halfLife} is a choice, not a measurement. A companion study of <a href="/experiments/fourplex/">May 2023's fourplex by-law</a> checks that suburban ramp against the zoning map, and leaves the half-life open. What the fade does to the answer:</p>
     <div class="tbl-wrap"><table class="tbl fc-wrap"><thead><tr><th class="txt">If the ${catching ? "catch-up" : "drift"} had</th><th>Heading for</th><th>Difference</th><th class="txt"></th></tr></thead><tbody>
       ${row("never slowed", F.full, "The most the method gives, and it grows with every quarter added")}
       ${row(`faded, halving every ${halfLife}`, H, "<b>The estimate</b>")}
@@ -179,7 +179,7 @@ function renderEstimate() {
     </tbody></table></div>
     <p><b>The range.</b> Wards differ from one another for all sorts of reasons, so some gap would appear with no by-law at all. To see how much, the whole calculation, trend included, was run for every possible way of calling ${word(six.length)} of the ${six.length + four.length} wards "the sixplex wards": ${D.assignments.toLocaleString("en-CA")} of them. `
     + `${pct >= 1 ? `In ${pct}% of those made-up groupings` : "In fewer than 1% of those made-up groupings"}, the gap was at least as large as the real one. `
-    + `The range, ${signed(H.extra_lo)} to ${signed(H.extra_hi)} homes (${more(H.lo)} to ${more(H.hi)}), holds every effect that this test can't rule out at the ${Math.round(D.level * 100)}% level. It is wide because a trend drawn through ${nPre} quarters is a thin thing to extend, and the test charges for that.</p>
+    + `The range, ${signed(H.extra_lo)} to ${signed(H.extra_hi)} homes (${more(H.lo)} to ${more(H.hi)}), holds every effect that this test cannot rule out at the ${Math.round(D.level * 100)}% level. It is wide because a trend drawn through ${nPre} quarters is a thin thing to extend, and the test charges for that.</p>
     <p>${verdict === "unclear" ? "A range that spans zero means the data is consistent with the by-law having added homes and with its having added none. It does not mean the by-law did nothing." : "A range clear of zero says the eight wards are unusual among groups of wards. It does not prove the by-law is why."}</p>`;
 }
 
@@ -194,12 +194,12 @@ function renderPlan() {
   const count = (n) => (n === 0 ? "none" : n === 3 ? "all three" : `${word(n)} of the three`);
   $("doubt-lede").innerHTML = `This page was first built around a plainer comparison, written down before any result was computed: the eight wards' homes after the by-law over before, against the same for the sixteen. `
     + `It assumes that without the by-law the two groups would have kept their average standing of the two years before. On that reading the eight wards would have seen about ${fmtN(M.expected)} homes and saw ${fmtN(M.t1)}: <b>${signed(M.extra)}</b>, with a range of ${signed(M.extra_lo)} to ${signed(M.extra_hi)}.`;
-  $("doubt-after").innerHTML = `<p><b>Why it isn't the headline.</b> Three placebo tests ask a method for an effect where there shouldn't be one. A sound method returns about ×1.00 each time, and a gap as large as its own turns up in plenty of the made-up groupings.</p>
+  $("doubt-after").innerHTML = `<p><b>Why it is not the headline.</b> Three placebo tests ask a method for an effect where there should not be one. A sound method returns about ×1.00 each time, and a gap as large as its own turns up in plenty of the made-up groupings.</p>
     <div class="tbl-wrap"><table class="tbl fc-wrap"><thead><tr><th></th><th colspan="3">Fixed in advance</th><th colspan="3">The trend, fading</th></tr>
     <tr><th class="txt">Placebo</th><th>Estimate</th><th>Groupings with a gap this large</th><th class="txt">Result</th><th>Estimate</th><th>Groupings with a gap this large</th><th class="txt">Result</th></tr></thead><tbody>
     ${row("A by-law imagined a year early (the two years before, split in half)", "yearearly")}
-    ${row("Laneway and garden suites, which the by-law didn't touch", "suites")}
-    ${row("New detached houses, which it didn't touch either", "houses")}
+    ${row("Laneway and garden suites, which the by-law did not touch", "suites")}
+    ${row("New detached houses, which it did not touch either", "houses")}
     </tbody></table></div>
     <p>The comparison fixed in advance fails or is doubtful on ${count(planOff)}; the fading trend on ${count(headOff)}.${planOff > headOff ? " Where the first one goes wrong, it finds the rest of the city gaining on the eight wards with no by-law to explain it, which is the trend the second one allows for." : ""}
     Read the estimates more than the results. The trend's test is the blunter of the two, because it refits a trend in every grouping: its own estimate of ${fmtX(H.ratio)} turns up in ${Math.round(H.p * 100)}% of them, so a "pass" is easier to get. What counts for it is that its placebo estimates sit ${D.headline_placebos.every((c) => Math.abs(c.ratio - 1) < Math.abs(placebo(c.key).ratio - 1) + 0.05) ? "closer to" : "no further from"} ×1.00.</p>
@@ -257,7 +257,7 @@ function renderChecks() {
   }).join("")}
     <li class="sx-axis" aria-hidden="true"><span class="sx-name"></span><span class="sx-track">${ticks.map((t) => `<span style="left:${x(t)}%">${t === 1 ? "no effect" : `×${t}`}</span>`).join("")}</span><span class="sx-val"></span></li></ol>`;
   const same = D.headline_checks, inside = same.filter((c) => c.ratio >= H.lo && c.ratio <= H.hi).length;
-  $("checks-note").innerHTML = `The figure at the right is the difference in homes (the scale is the ratio to what was expected: ×1.5 is half as many again). The grey bars are the range of the comparison fixed in advance, and the spread from leaving out one ward. `
+  $("checks-note").innerHTML = `The figure at the right is the difference in homes. The scale is the ratio to what was expected, so ×1.5 is half as many again. The grey bars are the range of the comparison fixed in advance, and the spread from leaving out one ward. `
     + `${inside === same.length ? `All ${word(same.length)}` : `${inside} of the ${same.length}`} checks by the estimate's method fall inside its range. `
     + (beyond.length ? `An open dot is off the scale: ${beyond.map((r) => `"${r.name}" is ${fmtX(r.ratio)}, because a trend carried on from a count that small runs to almost nothing`).join("; ")}. ` : "")
     + `"Similar" wards are the nearest on how many homes were proposed before the by-law and how fast that was growing.`;
@@ -273,7 +273,7 @@ function renderWards() {
     const a = w.pre / nPre, b = w.post / nPost;
     return `<tr${w.arm === "six" ? ' class="sel"' : ""}><th>${escapeHTML(w.name)} <span class="small">${+w.ward}</span></th><td class="txt">${rule[w.arm]}</td><td>${a.toFixed(1)}</td><td>${b.toFixed(1)}</td><td>${w.pre >= 8 ? `${b >= a ? "+" : "−"}${Math.round(Math.abs(b / a - 1) * 100)}%` : "—"}</td><td>${w.big_post}</td></tr>`;
   }).join("")}</tbody>
-    <caption>Before: ${before}. After: ${after}. A change isn't given where a ward had fewer than eight homes proposed before.</caption>`;
+    <caption>Before: ${before}. After: ${after}. A change is not given where a ward had fewer than eight homes proposed before.</caption>`;
   $("others-fig").innerHTML = `<h3 class="sub-h">The other sixteen wards: homes proposed, by quarter</h3>`
     + chart({ labels: pane.labels(), bars: pane.bars("four"), fmt: fmtN, marks, height: 200 })
     + key([["In buildings of up to four homes", LIGHT], ["In buildings of five or six", DARK]]);
@@ -296,7 +296,7 @@ function renderHow() {
     <li><b>The data.</b> The City of Toronto's building permit files, retrieved ${day(D.retrieved)}, to the end of ${MONTHS[+D.last_month.slice(5) - 1]} ${D.last_month.slice(0, 4)}. Only whole quarters are used, so the latest is ${Q[A1]}.</li>
     <li><b>A multiplex project</b> is one on the <a href="/insights/housing/">Housing page</a>'s list: an application that builds, or converts a building into, a houseplex of three to six homes, its size read from the permit's proposed use or description. ${fmtN(D.counted["projects counted"])} projects since 2021 add homes here. Applications since refused, withdrawn or cancelled are left out of the estimate and counted in a check.</li>
     <li><b>Its homes</b> are the dwelling units created on its building permit: the homes added, not the building's size, so a duplex made into a fourplex is two.</li>
-    <li><b>Which wards have six.</b> ${ZONING}, passed on 26 June 2025, covers the Toronto and East York Community Council area and the part of Scarborough North between Steeles Avenue, Highway 401, Midland Avenue and Neilson Road and the Rouge River, counted here as Ward 23. The City's multiplex housing page, read ${day(D.fixed)}, lists no other ward. If another opts in, it has to leave the comparison group, and this page will need redoing.</li>
+    <li><b>Which wards have six.</b> ${ZONING}, passed on June 26, 2025, covers the Toronto and East York Community Council area and the part of Scarborough North between Steeles Avenue, Highway 401, Midland Avenue and Neilson Road and the Rouge River, counted here as Ward 23. The City's multiplex housing page, read ${day(D.fixed)}, lists no other ward. If another opts in, it has to leave the comparison group, and this page will need redoing.</li>
     <li><b>Homes are dated by when they were proposed.</b> The files keep each revision of a permit. A fourplex applied for in 2024 and revised to six homes in 2026 counts as four homes in 2024 and two in 2026. ${fmtN(D.counted["projects whose homes changed with a revision"])} projects' homes changed with a revision.</li>
     <li><b>Wards.</b> Each project is in the ward its permit names. The eight are wards ${six.map((w) => +w.ward).join(", ").replace(/, (\d+)$/, " and $1")}.</li>
     <li><b>Before and after.</b> Before runs from the first whole quarter after four homes were allowed everywhere (${day(D.bylaw.four)}) to ${qEnd(Q[P1])}, so the by-law's last five days of June 2025 count as before. After runs from ${qStart(Q[A0])}.</li>
@@ -304,11 +304,11 @@ function renderHow() {
     <li><b>The estimate fixed in advance</b> is the eight wards' homes after over before, divided by the same for the sixteen.</li>
     <li><b>The range</b> comes from a permutation test over all ${D.assignments.toLocaleString("en-CA")} ways of choosing ${word(six.length)} wards of ${six.length + four.length}. The trend is fitted afresh in each. It treats the wards as interchangeable, which they are not, so it measures how unusual the eight are among groups of wards and not the chance of an error in a designed trial.</li>
     <li><b>Fixed in advance, mostly.</b> The outcome, the wards, the periods, the estimate, the checks and the placebos were written down on ${day(D.fixed)}, before any estimate was computed, but after rough counts of permits by size and half-year had been looked at for each group of wards. A check that carried the earlier trend forward was added after the first results.</li>
-    <li><b>The headline changed, after the results.</b> On ${day(D.changed)} the author made the trend the headline, fading, in place of the estimate fixed in advance, with both sets of results in view. The first estimate, its range, its checks and its placebos are all still on this page, under "The comparison fixed in advance".</li>
-    <li><b>Rebuilt once, after the first results.</b> The first version counted projects its own way: permits of the City's "3+ Unit" types, placed by address, with a project of "five or six" one that added that many homes. On ${day(D.rebuilt)} it was rebuilt on the Housing page's list so that the two pages count the same projects. The outcome, wards, periods, estimate and range stayed as fixed. The estimate fixed in advance moved from ${signed(D.before_rebuild.extra)} homes (range ${signed(D.before_rebuild.extra_lo)} to ${signed(D.before_rebuild.extra_hi)}) to ${signed(M.extra)} (${signed(M.extra_lo)} to ${signed(M.extra_hi)}). Two checks changed with it: "a wider definition" became "new buildings only", and "the building's homes" was added.</li>
-    <li><b>The eight wards weren't picked at random.</b> They are the old city: smaller lots, older houses, more transit, dearer land and a longer history of duplexes and triplexes. The rest of the city is the best stand-in available, and it was on a path of its own.</li>
+    <li><b>The headline changed, after the results.</b> On ${day(D.changed)}, the author made the trend the headline, fading, in place of the estimate fixed in advance, with both sets of results in view. The first estimate, its range, its checks and its placebos are all still on this page, under "The comparison fixed in advance".</li>
+    <li><b>Rebuilt once, after the first results.</b> The first version counted projects its own way: permits of the City's "3+ Unit" types, placed by address, with a project of "five or six" one that added that many homes. On ${day(D.rebuilt)}, it was rebuilt on the Housing page's list so that the two pages count the same projects. The outcome, wards, periods, estimate and range stayed as fixed. The estimate fixed in advance moved from ${signed(D.before_rebuild.extra)} homes (range ${signed(D.before_rebuild.extra_lo)} to ${signed(D.before_rebuild.extra_hi)}) to ${signed(M.extra)} (${signed(M.extra_lo)} to ${signed(M.extra_hi)}). Two checks changed with it: "a wider definition" became "new buildings only", and "the building's homes" was added.</li>
+    <li><b>The eight wards were not picked at random.</b> They are the old city: smaller lots, older houses, more transit, dearer land and a longer history of duplexes and triplexes. The rest of the city is the best stand-in available, and it was on a path of its own.</li>
     <li><b>How many homes a project adds</b> is what its permit says. ${fmtN(D.counted["projects on the list with no homes created on a permit"])} projects on the list state none and add nothing here, and the City's counts are not audited. Owners outside the eight wards also got five or six homes by other routes (${fmtN(big.fourPost)} projects), which narrows the gap between the groups.</li>
-    <li><b>The development charges.</b> ${CHARGES}, passed on 24 July 2025 and in effect that day, applies across the city to a lot with no more than six homes: no charge on the second to fourth, zero on the fifth and sixth, and no parkland levy on the second to sixth. Only where six homes are allowed does the fifth-and-sixth part matter, so in practice it arrived with the zoning in the eight wards.</li>
+    <li><b>The development charges.</b> ${CHARGES}, passed on July 24, 2025, and in effect that day, applies across the city to a lot with no more than six homes: no charge on the second to fourth, zero on the fifth and sixth, and no parkland levy on the second to sixth. Only where six homes are allowed does the fifth-and-sixth part matter, so in practice it arrived with the zoning in the eight wards.</li>
     <li><b>It will move.</b> The page is rebuilt when the permit files are refreshed, each quarter adding to "after". Later revisions, refusals and withdrawals change earlier quarters too.</li>
   </ul>
   <p>The code is <a href="https://github.com/vrraiv/sixfigures/blob/main/pipeline/sixplex.py"><code>pipeline/sixplex.py</code></a> (the counts) and <a href="https://github.com/vrraiv/sixfigures/blob/main/pipeline/sixplex_insights.py"><code>pipeline/sixplex_insights.py</code></a> (the estimates), and the table of homes by ward and month is <a href="https://github.com/vrraiv/sixfigures/tree/main/pipeline/sixplex">in the repository</a>.</p>`;

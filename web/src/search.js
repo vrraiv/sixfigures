@@ -227,7 +227,7 @@ export class SearchIndex {
       return { status: "error", message: `DA ${uid} is not a City of Toronto dissemination area (2016 or 2021).` };
     }
     if (new RegExp(`^(${POSTAL.source}|[a-z]\\d[a-z])$`, "i").test(text)) {
-      return { status: "error", kind: "postal", message: "Postal codes aren't in the City's address list. Type the street address, an intersection or a neighbourhood's name instead." };
+      return { status: "error", kind: "postal", message: "Postal codes are not in the City's address list. Type the street address, an intersection or a neighbourhood's name instead." };
     }
     const ctx = this.parseContext(text);
     const outside = (o) => ({ status: "error", message: `That looks like an address in ${title(o)}. This map covers the City of Toronto only.` });
@@ -289,7 +289,7 @@ export class SearchIndex {
     const near = this.nearestNumbers(streetHit.ids, streetHit.num, muni);
     return {
       status: "error",
-      message: `${streetHit.num.toUpperCase()} isn't an official address on ${names.slice(0, 3).join(" / ")}${muni ? ` in ${muni}` : ""}.`,
+      message: `${streetHit.num.toUpperCase()} is not an official address on ${names.slice(0, 3).join(" / ")}${muni ? ` in ${muni}` : ""}.`,
       hint: near.length ? `Nearest listed numbers: ${near.join(", ")}` : undefined,
     };
   }
@@ -330,7 +330,7 @@ export class SearchIndex {
     const seed = [...sets[0]].flatMap((id) => this.byStreet.get(id) ?? []);
     const found = [...new Set(seed)].filter((i) => sets.every((s) => this.x[i].ids.some((id) => s.has(id))));
     if (!found.length) {
-      return { status: "error", message: `${parts.map(title).join(" and ")} don't meet in the City's intersection list.` };
+      return { status: "error", message: `${parts.map(title).join(" and ")} do not meet in the City's intersection list.` };
     }
     const results = found.slice(0, 12).map((i) => {
       const e = this.x[i];

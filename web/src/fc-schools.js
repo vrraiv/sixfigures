@@ -40,14 +40,14 @@ function renderForecast() {
       : `${n}<br>No school with a ${name} score in ${L.origin}`;
   };
   drawMap($("nb-map"), $("map-key"), D, vals, (v) => `${Math.round(v)}%`, tip, `Map of the neighbourhoods by forecast ${name} score, ${L.target}`);
-  $("map-lede").innerHTML = `Each neighbourhood's forecast ${name} score for ${L.target} (the ${schoolYear(L.target)} school year): the share of fully participating students at the provincial standard, as the mean of reading, writing and math, `
-    + `averaged over its schools with their ${dashYear(L.enrolment)} enrolment. Ridge regression, fitted on every one-year change up to ${L.origin}, forecasts each school; the City's ${L.origin} level carries over. `
-    + `${L.nbhd.length} neighbourhoods have a school with a ${name} score in ${L.origin}; the rest are hatched. Made on 3 November 2026. Classes hold about equal numbers of neighbourhoods.`
-    + (L.implied_change == null ? "" : ` Taken together the forecasts sit ${Math.abs(L.implied_change).toFixed(1)} points ${L.implied_change >= 0 ? "above" : "below"} the same schools' ${L.origin} scores: the model forecasts where each school stands, not the City's level, and that small ${L.implied_change >= 0 ? "rise" : "fall"} comes from its arithmetic, not from a view that results will ${L.implied_change >= 0 ? "improve" : "decline"}. Read a neighbourhood's forecast against the others' rather than against its own last score.`);
+  $("map-lede").innerHTML = `Each neighbourhood's forecast ${name} score for ${L.target}, the ${schoolYear(L.target)} school year, is the share of fully participating students at the provincial standard, as the mean of reading, writing and math, `
+    + `averaged over its schools with their ${dashYear(L.enrolment)} enrolment. Ridge regression, fitted on every one-year change up to ${L.origin}, forecasts each school. The City's ${L.origin} level carries over. `
+    + `${L.nbhd.length} neighbourhoods have a school with a ${name} score in ${L.origin}; the rest are hatched. The forecast was made on November 3, 2026. Classes hold about equal numbers of neighbourhoods.`
+    + (L.implied_change == null ? "" : ` Taken together the forecasts sit ${Math.abs(L.implied_change).toFixed(1)} points ${L.implied_change >= 0 ? "above" : "below"} the same schools' ${L.origin} scores. The model forecasts where each school stands, not the City's level. That small ${L.implied_change >= 0 ? "rise" : "fall"} comes from its arithmetic, not from a view that results will ${L.implied_change >= 0 ? "improve" : "decline"}. Read a neighbourhood's forecast against the others' rather than against its own last score.`);
   markPick();
   renderList();
-  $("list-lede").innerHTML = `The bar is the 80% range: the forecast ± ${fmtPts(r.more, 1)} points, or ± ${fmtPts(r.one, 1)} where the neighbourhood has one school `
-    + `(the 80th percentile of the neighbourhood errors in the 2022 to 2023 and 2023 to 2024 backtests). The tick is the ${L.origin} figure for the same schools. Pick a name to find it on the map.`;
+  $("list-lede").innerHTML = `The bar is the 80% range: the forecast ± ${fmtPts(r.more, 1)} points, or ± ${fmtPts(r.one, 1)} where the neighbourhood has one school. `
+    + `Each is the 80th percentile of the neighbourhood errors in the 2022 to 2023 and 2023 to 2024 backtests. The tick is the ${L.origin} figure for the same schools. Pick a name to find it on the map.`;
   $("list-key").innerHTML = `<li><span class="fc-key-range"></span>80% range</li><li><span class="key-dot" style="background:var(--ink)"></span>Forecast</li><li><span class="key-line"></span>${L.origin}</li>`;
 }
 function renderList() {
@@ -65,10 +65,10 @@ function renderScores() {
   $("scores-schools").innerHTML = head + `<tbody>${RUNGS.map((k) => row(k, (x) => (x ? `<td>${fmtPts(x.mae)}${k === "persistence" ? "" : ` <span class="none">(${signed(x.skill * 100, 0)}%)</span>`}</td>` : `<td class="none">—</td>`))).join("")}</tbody>`;
   $("scores-nbhd").innerHTML = head + `<tbody>${RUNGS.map((k) => row(k, (x) => (x ? `<td>${fmtPts(x.nbhd_mae)}</td>` : `<td class="none">—</td>`))).join("")}</tbody>`;
   const first = sc("2018-2019", "persistence");
-  $("scores-lede").innerHTML = `Mean absolute error in percentage points, weighted by enrolment, for each rung's forecast one test year ahead (three for 2019 to 2022, across the COVID-19 closures). `
-    + `In brackets, skill: the reduction in error against persistence. The rule chose the rung on the two selection folds; the holdout was run once, after the choice, and doesn't change it. `
+  $("scores-lede").innerHTML = `Mean absolute error in percentage points, weighted by enrolment, for each rung's forecast one test year ahead, or three for 2019 to 2022, across the COVID-19 closures. `
+    + `In brackets is skill, that is, the reduction in error against persistence. The rule chose the rung on the two selection folds. The holdout was run once, after the choice, and does not change it. `
     + `2025 to 2026 is the live forecast made from 2025 and committed before any 2025–26 result was read, scored on EQAO's results. Neighbourhood figures average the schools' forecasts and results with their enrolment.`;
-  $("scores-note").innerHTML = `${marksNote} 2018 to 2019 has persistence only (nothing earlier to fit on): ${fmtPts(first?.mae)} for schools, ${fmtPts(first?.nbhd_mae)} for neighbourhoods. `
+  $("scores-note").innerHTML = `${marksNote} 2018 to 2019 has persistence only, since there is nothing earlier to fit on: ${fmtPts(first?.mae)} for schools, ${fmtPts(first?.nbhd_mae)} for neighbourhoods. `
     + `2025 to 2026 has the three rungs the live forecast kept: persistence, own mean and ridge.`;
 }
 
@@ -91,7 +91,7 @@ function renderSecond() {
   const g = G(), s2 = g.second, name = GRADES[state.g];
   scatter($("second-scatter"), D, s2.nbhd, { fmt: (v) => `${Math.round(v)}%`, xLabel: `Ridge's forecast for 2026, ${name}`, yLabel: `Actual, 2026` });
   scatterKey($("second-key"));
-  $("second-lede").innerHTML = `Each neighbourhood's ${name} forecast for 2026, made from 2025 and committed on 3 November 2026 before any 2025–26 result was read, against EQAO's 2025–26 results. `
+  $("second-lede").innerHTML = `Each neighbourhood's ${name} forecast for 2026, made from 2025 and committed on November 3, 2026, before any 2025–26 result was read, against EQAO's 2025–26 results. `
     + `${s2.schools} of the forecast's ${s2.frozen} schools have a 2026 score; neighbourhood figures are over those schools. `
     + `<b>${fmtShare(s2.inside)}</b> of ${s2.n} neighbourhoods fell inside the range.`;
 }
@@ -102,14 +102,14 @@ function renderCovid() {
   const rows = C.filter((x) => x.row !== "gap").map((x) => `<tr><th>${escapeHTML(x.row[0].toUpperCase() + x.row.slice(1))}</th><td>${Math.round(x.share_lo)}–${Math.round(x.share_hi)}%</td><td>${x.n}</td><td>${signed(x.vs_forecast)}</td><td>${signed(x.change)}</td></tr>`).join("");
   $("covid").innerHTML = `<thead><tr><th>Low-income share, 2019</th><th>Range</th><th>Schools</th><th>Against the forecast (pp)</th><th>Change against the mean change (pp)</th></tr></thead>
     <tbody>${rows}<tr class="sel"><th>Highest third less lowest</th><td></td><td>${gap.n}</td><td>${signed(gap.vs_forecast)} <span class="none">(se ${gap.vs_forecast_se.toFixed(1)})</span></td><td>${signed(gap.change)} <span class="none">(se ${gap.change_se.toFixed(1)})</span></td></tr></tbody>`;
-  $("covid-lede").innerHTML = `${name}: the City's score was ${fmtPct(gap.city_2019)} in 2019 and ${fmtPct(gap.city_2022)} in 2022. Schools are split into thirds by their 2019 low-income share. `
-    + `Against the forecast: each third's 2022 result less ridge's forecast from 2019 (fitted on 2018 to 2019, on the City's 2022 level), net of the mean over all schools. `
-    + `Change: each third's change from 2019 to 2022 less the mean change. Both weighted by enrolment; bootstrap standard errors in brackets.`;
+  $("covid-lede").innerHTML = `For ${name}, the City's score was ${fmtPct(gap.city_2019)} in 2019 and ${fmtPct(gap.city_2022)} in 2022. Schools are split into thirds by their 2019 low-income share. `
+    + `"Against the forecast" is each third's 2022 result less ridge's forecast from 2019 (fitted on 2018 to 2019, on the City's 2022 level), net of the mean over all schools. `
+    + `"Change" is each third's change from 2019 to 2022 less the mean change. Both are weighted by enrolment, with bootstrap standard errors in brackets.`;
 }
 
-$("method-note").innerHTML = `Scores are the share of fully participating students at or above the provincial standard (levels 3 and 4), the mean of reading, writing and math; years are test years (2025 is the 2024–25 school year; 2024 is the Ministry's preliminary file). `
-  + `2026 scores are from EQAO's school file, which reproduces every Ministry 2024–25 Toronto score; for 2026, enrolment and the student shares are the Ministry's 2024–25 figures. `
-  + `English public and Catholic elementary schools, placed in the neighbourhood that contains them. The method, the rungs and the decision rule are on the <a href="/forecasts/">Method</a> page.`;
+$("method-note").innerHTML = `Scores are the share of fully participating students at or above the provincial standard (levels 3 and 4), the mean of reading, writing and math. Years are test years: 2025 is the 2024–25 school year, and 2024 is the Ministry's preliminary file. `
+  + `The 2026 scores are from EQAO's school file, which reproduces every Ministry 2024–25 Toronto score. For 2026, enrolment and the student shares are the Ministry's 2024–25 figures. `
+  + `The schools are English public and Catholic elementary schools, placed in the neighbourhood that contains them. The method, the rungs and the decision rule are on the <a href="/forecasts/">Method</a> page.`;
 
 function render() {
   seg($("grade"), Object.entries(GRADES), state.g, (g) => { state.g = g; render(); });

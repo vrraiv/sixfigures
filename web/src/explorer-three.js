@@ -24,7 +24,7 @@ function renderPairs() {
   const r = [rho(vals(0), vals(1)), rho(vals(0), vals(2)), rho(vals(1), vals(2))];
   const names = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => `${lc(M(a).d.short)} and ${lc(M(b).d.short)}`);
   const k = r.map((v, i) => [Math.abs(v ?? 0), i]).sort((p, q) => q[0] - p[0]);
-  $("th-pairs-lede").innerHTML = `The three measures two at a time, each plotted in ranks (percentiles) so that all three panels share a scale; the figure is the Spearman rank correlation. The closest pair is ${escapeHTML(names[k[0][1]])} (<b>${fmtR(r[k[0][1]])}</b>, ${strength(r[k[0][1]])}); the loosest is ${escapeHTML(names[k[2][1]])} (<b>${fmtR(r[k[2][1]])}</b>).`;
+  $("th-pairs-lede").innerHTML = `The three measures two at a time, each plotted in ranks (percentiles) so that all three panels share a scale. The figure is the Spearman rank correlation. The closest pair is ${escapeHTML(names[k[0][1]])} (<b>${fmtR(r[k[0][1]])}</b>, ${strength(r[k[0][1]])}); the loosest is ${escapeHTML(names[k[2][1]])} (<b>${fmtR(r[k[2][1]])}</b>).`;
 }
 
 // ---- 2. the first against the second, coloured by thirds of the third ----------------------------------------
@@ -43,7 +43,7 @@ function renderScatter() {
   const all = (vs) => vs.map((v, i) => (xs[i] == null || ys[i] == null || zs[i] == null ? null : v));
   const rab = rho(all(xs), all(ys)), rac = rho(all(xs), all(zs)), rbc = rho(all(ys), all(zs));
   const part = rab == null || rac == null || rbc == null ? null : (rab - rac * rbc) / Math.sqrt((1 - rac ** 2) * (1 - rbc ** 2));
-  $("th-scatter-lede").innerHTML = part == null ? "Too few neighbourhoods have all three figures." : `${escapeHTML(a.d.short)} against ${escapeHTML(lc(b.d.short))}, with each neighbourhood coloured by its third of ${escapeHTML(lc(c.d.short))}. Over all of them the two go together at Spearman <b>${fmtR(rab)}</b>; holding ${escapeHTML(lc(c.d.short))} fixed (the partial rank correlation) it is <b>${fmtR(part)}</b>. ${Math.abs(part) < Math.abs(rab) * 0.6 ? `Much of the link between the first two runs through ${escapeHTML(lc(c.d.short))}: among neighbourhoods alike on it, they go together much less.` : Math.abs(part) < Math.abs(rab) * 0.85 ? `Part of the link runs through ${escapeHTML(lc(c.d.short))}, but most of it holds among neighbourhoods alike on it.` : Math.abs(part) > Math.abs(rab) * 1.15 ? `${escapeHTML(c.d.short)} was masking part of the link: among neighbourhoods alike on it, the first two go together more closely.` : `The link holds up among neighbourhoods alike on ${escapeHTML(lc(c.d.short))}, so it isn't just the third measure showing through.`} The correlation within each third is beside its colour.`;
+  $("th-scatter-lede").innerHTML = part == null ? "Too few neighbourhoods have all three figures." : `${escapeHTML(a.d.short)} against ${escapeHTML(lc(b.d.short))}, with each neighbourhood coloured by its third of ${escapeHTML(lc(c.d.short))}. Over all of them, the two go together at Spearman <b>${fmtR(rab)}</b>. Holding ${escapeHTML(lc(c.d.short))} fixed (the partial rank correlation), it is <b>${fmtR(part)}</b>. ${Math.abs(part) < Math.abs(rab) * 0.6 ? `Much of the link between the first two runs through ${escapeHTML(lc(c.d.short))}: among neighbourhoods alike on it, they go together much less.` : Math.abs(part) < Math.abs(rab) * 0.85 ? `Part of the link runs through ${escapeHTML(lc(c.d.short))}, but most of it holds among neighbourhoods alike on it.` : Math.abs(part) > Math.abs(rab) * 1.15 ? `${escapeHTML(c.d.short)} was masking part of the link: among neighbourhoods alike on it, the first two go together more closely.` : `The link holds up among neighbourhoods alike on ${escapeHTML(lc(c.d.short))}, so it is not just the third measure showing through.`} The correlation within each third is beside its colour.`;
 }
 
 // ---- 3. three small maps --------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ function renderProfile() {
       <span class="th-track"><span class="th-mid"></span>${p == null ? "" : `<span class="th-dot" style="left:${p}%"></span>`}</span>
       <span class="cl-val th-val">${vs[i] == null ? "no figure" : `${fmt(m.d, vs[i])} · ${pctOrd(p)}`}</span></li>`;
   }).join("");
-  $("th-profile-lede").innerHTML = `<b>${escapeHTML(nbhd[i].name)}</b> on each measure: its figure and its percentile among the neighbourhoods (the 50th is the median, marked).`;
+  $("th-profile-lede").innerHTML = `<b>${escapeHTML(nbhd[i].name)}</b> on each measure: its figure and its percentile among the neighbourhoods. The 50th percentile, the median, is marked.`;
 }
 
 // ---- 5. the eight combinations --------------------------------------------------------------------------------
@@ -87,7 +87,7 @@ function renderCombos() {
   $("th-combo").innerHTML = `<thead><tr><th></th>${[0, 1, 2].map((k) => `<th class="th-hl">${escapeHTML(M(k).d.short)}</th>`).join("")}<th>Neighbourhoods</th><th class="txt">For example</th></tr></thead><tbody>${groups.map(({ c, idx }) => `<tr><th><span class="key-sq" style="background:${COMBO[c]}"></span></th>${cells(c)}<td>${idx.length}</td>
       <td class="txt th-eg">${idx.slice(0, 3).map((i) => `<button type="button" class="nm" data-nb="${i}">${escapeHTML(nbhd[i].name)}</button>`).join(", ") || "—"}</td></tr>`).join("")}</tbody>`;
   const big = groups.reduce((p, q) => (q.idx.length > p.idx.length ? q : p)), even = total / 8;
-  $("th-combo-lede").innerHTML = `Each neighbourhood is above or below the median on each measure, which makes eight combinations. If the three were unrelated each would hold about ${Math.round(even)} of the ${total} neighbourhoods with all three figures; the commonest here is <b>${escapeHTML(name(big.c))}</b>, with ${big.idx.length}.${total < N ? ` ${N - total} lack a figure on one of the three.` : ""}`;
+  $("th-combo-lede").innerHTML = `Each neighbourhood is above or below the median on each measure, which makes eight combinations. If the three were unrelated, each would hold about ${Math.round(even)} of the ${total} neighbourhoods with all three figures. The commonest here is <b>${escapeHTML(name(big.c))}</b>, with ${big.idx.length}.${total < N ? ` ${N - total} lack a figure on one of the three.` : ""}`;
 }
 
 export function renderThree() {

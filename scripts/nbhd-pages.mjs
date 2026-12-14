@@ -170,13 +170,13 @@ export function nbhdPage(X, i) {
 ${themes}
       <section class="ins-section" id="since" aria-labelledby="since-h">
         <div class="ins-head"><h2 id="since-h">Since 2006</h2></div>
-        <p class="ins-lede">The census measures that go back to 2006, at each census. So that a trend is real change, incomes are in 2020 dollars and home values, rents and owners' costs in 2021 dollars (Toronto CPI); incomes are for the year before each census.</p>
+        <p class="ins-lede">The census measures that go back to 2006, at each census. So that a trend is real change, incomes are in 2020 dollars and home values, rents and owners' costs in 2021 dollars (Toronto CPI). Incomes are for the year before each census.</p>
         <div class="tbl-wrap"><table class="tbl nbp-tbl"><thead><tr><th scope="col">Measure</th>${years.map((y) => `<th scope="col">${y}</th>`).join("")}</tr></thead><tbody>${histRows}</tbody></table></div>
       </section>
 
       <section class="ins-section" id="alike" aria-labelledby="alike-h">
         <div class="ins-head"><h2 id="alike-h">Most and least alike</h2></div>
-        <p class="ins-lede">Affinity out of 100 across all ${WORDS[D.themes.length]} themes, as the <a href="/insights/neighbourhoods/${ex}">Neighbourhood Explorer</a> works it out: 100 would be the same standing on everything, and two neighbourhoods taken at random average about ${Math.round(cityMean)}.</p>
+        <p class="ins-lede">Affinity out of 100 across all ${WORDS[D.themes.length]} themes, as the <a href="/insights/neighbourhoods/${ex}">Neighbourhood Explorer</a> works it out. An affinity of 100 would be the same standing on everything, while two neighbourhoods taken at random average about ${Math.round(cityMean)}.</p>
         <div class="ranks">
           <div class="rank-col"><h3>Most alike</h3><ol class="nbp-list">${o.slice(0, ALIKE).map(item).join("")}</ol></div>
           <div class="rank-col"><h3>Least alike</h3><ol class="nbp-list">${o.slice(-UNLIKE).reverse().map(item).join("")}</ol></div>

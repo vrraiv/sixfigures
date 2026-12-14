@@ -83,7 +83,7 @@ async function paintView() {
     // The legend already names this measure: don't leave the last one's colours under it.
     for (const dauid of figures.dauids) map.removeFeatureState({ source: SRC, sourceLayer: "da", id: dauid }, "cls");
     paintFailed = true;
-    showToast("Couldn't load this measure's figures. Check your connection.", 15000, { label: "Try again", run: paintView });
+    showToast("Could not load this measure's figures. Check your connection.", 15000, { label: "Try again", run: paintView });
     return;
   }
   if (token !== paintToken) return;
@@ -114,7 +114,7 @@ function renderLegend() {
     .map((it) => `<li><span class="swatch${it.pattern ? ` ${it.pattern}` : ""}"${it.color ? ` style="background:${it.color}"` : ""}></span>${it.label}</li>`)
     .join("");
   $("legend-city").textContent = money ? `City of Toronto ${d.stat}: ${fmtMoney(stats.city)}` : `City of Toronto as a whole: ${fmtPct(stats.city)}`;
-  $("legend-note").textContent = `Classes are the 2016 and 2021 map's (${meta.zero_class ? "0% alone, then the rest of its" : "its"} DAs split into ${meta.zero_class ? "fifths" : "sixths"}), so a colour means the same ${money ? "dollars" : "share"} on both pages.`;
+  $("legend-note").textContent = `Classes are the 2016 and 2021 map's: ${meta.zero_class ? "0% alone, then the rest of its" : "its"} DAs split into ${meta.zero_class ? "fifths" : "sixths"}. A colour therefore means the same ${money ? "dollars" : "share"} on both pages.`;
 }
 
 // ---- layers -----------------------------------------------------------------
@@ -275,11 +275,11 @@ function detailsHTML(p) {
   const lines = [];
   if (v != null) lines.push({ text: `${v >= stats.city ? "Above" : "Below"} the ${refYear(m)} ${money ? `city ${d.stat}` : `city-wide ${d.stat}`} of ${fmtVal(m, stats.city)} for this measure.` });
   else lines.push({ note: true, text: "This measure is suppressed for this DA by Statistics Canada (small population or data-quality rules). It is shown hatched, not as zero." });
-  if (p.rel !== 1) lines.push({ note: true, text: "This DA's boundary was redrawn for the 2016 Census, so its 2016 and 2021 figures can't be compared directly." });
+  if (p.rel !== 1) lines.push({ note: true, text: "This DA's boundary was redrawn for the 2016 Census, so its 2016 and 2021 figures cannot be compared directly." });
   lines.push({ text: `Population ${YEAR}: ${fmtCount(p.pop11)} · Households: ${fmtCount(p.hh)}` });
   const dist = v == null ? "" : distHTML({
     hist: meta.hist[YEAR], value: v, ref: stats.city, fmt: fmtAxis(m), zero: money ? "$0" : "0%", max: money ? Infinity : 100,
-    caption: `${d.long} across ${fmtCount(stats.n)} Toronto DAs, ${refYear(m)}. This DA in orange; the line marks the ${money ? `city ${d.stat}` : "city as a whole"} (${fmtVal(m, stats.city)}).`,
+    caption: `${d.long} across ${fmtCount(stats.n)} Toronto DAs, ${refYear(m)}. This DA is in orange. The line marks the ${money ? `city ${d.stat}` : "city as a whole"} (${fmtVal(m, stats.city)}).`,
   });
   // headed by the neighbourhood, as on the main map; the DA's number follows
   return `<h2>${escapeHTML(p.nbhd)}</h2>
@@ -298,7 +298,7 @@ async function showDetails(dauid, lngLat) {
   try {
     await figures.load(...groupOf(select.value));
   } catch {
-    if (token === detailsToken) showToast("Couldn't load this DA's figures. Check your connection.", 15000, { label: "Try again", run: () => showDetails(dauid, lngLat) });
+    if (token === detailsToken) showToast("Could not load this DA's figures. Check your connection.", 15000, { label: "Try again", run: () => showDetails(dauid, lngLat) });
     return;
   }
   if (token !== detailsToken) return;
@@ -357,7 +357,7 @@ document.addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(location.href);
     showToast("Link copied. It opens this view with this DA selected.", 3000);
   } catch {
-    showToast("Couldn't copy; copy the address bar instead.");
+    showToast("Could not copy the link. Copy the address bar instead.");
   }
 });
 
@@ -370,13 +370,13 @@ async function openLinkedDA(dauid) {
   let parts = find(), moved = false;
   if (!parts.length) {
     const known = await figures.load().then((f) => !!f.props(dauid), () => true);
-    if (!known) return showToast(`The linked DA ${dauid} isn't a City of Toronto dissemination area of the 2011 Census.`);
+    if (!known) return showToast(`The linked DA ${dauid} is not a City of Toronto dissemination area of the 2011 Census.`);
     map.fitBounds(BOUNDS, { padding: 24, duration: 0 });
     await idle();
     parts = find();
     moved = true;
   }
-  if (!parts.length) return showToast(`The linked DA ${dauid}'s map data didn't load. Check your connection and reload the page.`);
+  if (!parts.length) return showToast(`The linked DA ${dauid}'s map data did not load. Check your connection and reload the page.`);
   // A DA can be split across tiles; centre the popup on all of its pieces.
   const b = [Infinity, Infinity, -Infinity, -Infinity];
   const walk = (c) => {

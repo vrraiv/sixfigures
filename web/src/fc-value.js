@@ -57,7 +57,7 @@ function renderForecast() {
   drawMap($("nb-map"), $("map-key"), D, vals, fmtK, tip, `Map of the neighbourhoods by forecast median dwelling value, 2026`);
   const lede = {
     own_mean: "Own mean, the forecast the decision rule chose: the mean of the neighbourhood's ratios to the City's median in 2011, 2016 and 2021.",
-    own_mean_market: "Own mean plus market: own mean, raised where a neighbourhood's sale prices have risen faster than the City's since 2021 and lowered where they have lagged. In full: own mean plus a slope times the change in the neighbourhood's standing in TRREB's median sale prices, Q1–Q3 2021 to Q1–Q2 2026 (the 2026 window has Q1 and Q2 only), the slope fitted on 2011 to 2016 and 2016 to 2021 pooled. It is a nowcast: it uses sales from after the 2021 Census.",
+    own_mean_market: "Own mean plus market: own mean, raised where a neighbourhood's sale prices have risen faster than the City's since 2021 and lowered where they have lagged. In full, it is own mean plus a slope times the change in the neighbourhood's standing in TRREB's median sale prices from Q1–Q3 2021 to Q1–Q2 2026, with the slope fitted on 2011 to 2016 and 2016 to 2021 pooled. The 2026 window has Q1 and Q2 only. It is a nowcast, since it uses sales from after the 2021 Census.",
     persistence: "Persistence: the neighbourhood's 2021 ratio to the City's median.",
   }[k];
   $("map-lede").innerHTML = `${lede} Each forecast's changes from 2021 are centred to average zero over households. Classes hold about equal numbers of neighbourhoods.`;
@@ -84,9 +84,9 @@ function renderScores() {
   }).join("");
   $("scores").innerHTML = `<thead><tr><th>Rung</th><th>Forward<br><span class="none">2016 to 2021</span></th><th>Skill</th><th>Reverse<br><span class="none">2011 to 2016</span></th><th>Forward, raw</th><th>Reverse, raw</th></tr></thead><tbody>${body}</tbody>`;
   $("scores-lede").innerHTML = "Mean absolute error of each neighbourhood's log ratio to the City's median (×100, about a percentage), weighted by households, five years ahead. "
-    + "Forward: fitted on 2011 to 2016 and tested on 2016 to 2021. Reverse: fitted on 2016 to 2021 and tested on 2011 to 2016 (own mean and trend need an earlier value, so they are forward only). "
-    + "Each rung's predicted changes are centred to average zero over households; raw, before centring. Skill is the reduction in forward error against persistence.";
-  $("scores-note").innerHTML = `${marksNote} Centring was adopted on 1 November 2026, after looking.`;
+    + "Forward is fitted on 2011 to 2016 and tested on 2016 to 2021. Reverse is fitted on 2016 to 2021 and tested on 2011 to 2016. Own mean and trend need an earlier value, so they are forward only. "
+    + "Each rung's predicted changes are centred to average zero over households. The raw scores are from before centring. Skill is the reduction in forward error against persistence.";
+  $("scores-note").innerHTML = `${marksNote} Centring was adopted on November 1, 2026, after looking.`;
 }
 
 // ---- 2016 to 2021 ---------------------------------------------------------------------------------------------
@@ -95,9 +95,9 @@ function renderBacktest() {
   const rows = B.nbhd.filter((x) => x.actual != null).map((x) => ({ i: x.i, pred: x.own_mean, actual: x.actual, low: x.low, high: x.high }));
   scatter($("back-scatter"), D, rows, { fmt: fmtK, xLabel: "Own mean's forecast for 2021, made at 2016 (log scale)", yLabel: "2021 Census median (log scale)", log: true });
   scatterKey($("back-key"));
-  $("back-lede").innerHTML = `The range rule applied at 2016 (own mean plus market with its slope fitted on 2011 to 2016 only), with the City's 2021 median from TRREB's May median, `
-    + `${fmtMoney(C.trreb_may["2016"].median)} in 2016 to ${fmtMoney(C.trreb_may["2021"].median)} in 2021: ${fmtMoney(B.city)} against the Census's ${fmtMoney(C.census["2021"])}. `
-    + `<b>${fmtShare(B.inside)}</b> of the 158 neighbourhoods (${fmtShare(B.inside_hh)} of households) fell inside the range; ${B.above} above it and ${B.below} below.`;
+  $("back-lede").innerHTML = `This is the range rule applied at 2016, with the slope of own mean plus market fitted on 2011 to 2016 only. The City's 2021 median comes from TRREB's May median, `
+    + `${fmtMoney(C.trreb_may["2016"].median)} in 2016 to ${fmtMoney(C.trreb_may["2021"].median)} in 2021, which gives ${fmtMoney(B.city)} against the Census's ${fmtMoney(C.census["2021"])}. `
+    + `<b>${fmtShare(B.inside)}</b> of the 158 neighbourhoods (${fmtShare(B.inside_hh)} of households) fell inside the range; ${B.above} were above it and ${B.below} below.`;
 }
 
 // ---- the City's median ------------------------------------------------------------------------------------------
@@ -111,11 +111,11 @@ function renderCity() {
     return e == null ? `<td class="none">no City median in 2011</td>` : `<td>${signed(pctChange(T[a][k], T[b][k]))}% against ${signed(pctChange(C.census[a], C.census[b]))}% <span class="none">(${signed(e)})</span></td>`;
   }).join("")}</tr>`;
   $("city-scores").innerHTML = `<thead><tr><th>Rule</th><th>2011 to 2016</th><th>2016 to 2021</th></tr></thead><tbody>${row("Median (used)", "median")}${row("Average", "average")}</tbody>`;
-  $("city-lede").innerHTML = "TRREB's City of Toronto figures for May, all home types, from its Market Watch reports (2011 pooled over the 36 Toronto districts, which give no City median). "
-    + "The rule moves the Census City median by TRREB's change, with nothing fitted; below, each rule's change against the Census's, and in brackets the log error ×100.";
+  $("city-lede").innerHTML = "TRREB's City of Toronto figures for May, all home types, from its Market Watch reports. The 2011 figure is pooled over the 36 Toronto districts, which give no City median. "
+    + "The rule moves the Census City median by TRREB's change, with nothing fitted. Below is each rule's change against the Census's, with the log error ×100 in brackets.";
 }
 
-$("method-note").innerHTML = "The census median value of owned dwellings is the owners' own estimate. Neighbourhood figures are those on the Census Insights page, built from dissemination areas; ratios are to the City's published median. "
+$("method-note").innerHTML = "The census median value of owned dwellings is the owners' own estimate. Neighbourhood figures are those on the Census Insights page, built from dissemination areas. Ratios are to the City's published median. "
   + "The method, the rungs and the decision rule are on the <a href=\"/forecasts/\">Method</a> page.";
 
 function render() {

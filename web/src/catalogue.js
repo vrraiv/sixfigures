@@ -162,7 +162,7 @@ export function loadFailed(err) {
     const p = document.createElement("p");
     p.className = "load-error";
     p.setAttribute("role", "alert");
-    p.innerHTML = 'This page’s data didn’t load. Check your connection, then <button type="button">reload the page</button>.';
+    p.innerHTML = 'This page’s data did not load. Check your connection, then <button type="button">reload the page</button>.';
     p.querySelector("button").addEventListener("click", () => location.reload());
     (document.querySelector("main") ?? document.body).prepend(p);
   }

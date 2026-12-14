@@ -132,7 +132,7 @@ function card(c) {
 }
 function renderCards() {
   $("cards").innerHTML = ["assault", "break_and_enter", "auto_theft", "robbery", "theft_over", "shootings", "homicides", "ksi_persons"].map(card).join("");
-  $("glance-lede").innerHTML = `The City of Toronto in ${LAST}, the last complete year. Crimes are counted by the year they were reported, one per offence or victim, as the police's own neighbourhood figures count them; shootings, homicides and collisions by the year they happened. The police's neighbourhood crime file holds five categories: assault, break and enter, auto theft, robbery and theft over $5,000. Sexual assault is not in it, nor is anything outside those five, such as theft under $5,000, fraud, mischief or drug offences.`;
+  $("glance-lede").innerHTML = `The City of Toronto in ${LAST}, the last complete year. Crimes are counted by the year they were reported, one per offence or victim, as the police's own neighbourhood figures count them. Shootings, homicides and collisions are counted by the year they happened. The police's neighbourhood crime file holds five categories: assault, break and enter, auto theft, robbery and theft over $5,000. Sexual assault is not in it, nor is anything outside those five, such as theft under $5,000, fraud, mischief or drug offences.`;
 }
 
 // ---- 2. year by year -------------------------------------------------------------------------
@@ -213,7 +213,7 @@ function renderMap() {
     $("bi-key").hidden = false;
     $("bi-key").innerHTML = biKey({ xName: `${CAT[state.m].short}, ${periodLabel()}, ${unitText()}`, xRanges: ci, xArrow: "More crime →",
       yName: `${CENSUS[state.inc].long}, 2021`, yRanges: incomeUp() ? ii : [...ii].reverse(), yArrow: incomeUp() ? "Higher income ↑" : "Less low income ↑" });
-    $("map-lede").innerHTML = `${describe()}, against ${escapeHTML(incName)} in 2021: each in thirds of the neighbourhoods. Red is more crime with lower income, teal higher income with less crime, and the darkest corner both high. Hover or tap for figures.`;
+    $("map-lede").innerHTML = `${describe()}, against ${escapeHTML(incName)} in 2021, each in thirds of the neighbourhoods. Red is more crime with lower income, teal higher income with less crime, and the darkest corner both high. Hover or tap for figures.`;
   } else {
     $("bi-key").hidden = true;
     const [b, colours, f] = state.ov === "income" ? [inc6, blues, fi] : [crime6, reds, fmtV];
@@ -221,7 +221,7 @@ function renderMap() {
       + (state.ov === "income" && inc.some((v) => v == null) ? `<li><span class="key-sq hatch"></span>No figure</li>` : "");
     $("map-lede").innerHTML = state.ov === "income"
       ? `${escapeHTML(CENSUS[state.inc].long)}, 2021 Census, in sixths of the neighbourhoods. Hover or tap for the crime figure too.`
-      : `${describe()}, in classes of about equal numbers of neighbourhoods${crime6.zero ? ", with those that had none in a class of their own" : ""}. Rates are per resident, so places many people visit but few live in (downtown, the entertainment district, around Yorkdale) rank high.`;
+      : `${describe()}, in classes of about equal numbers of neighbourhoods${crime6.zero ? ", with those that had none in a class of their own" : ""}. Rates are per resident, so places that many people visit but few live in, such as downtown, the entertainment district and the area around Yorkdale, rank high.`;
   }
   markPick();
 }
@@ -248,7 +248,7 @@ function renderIncome() {
   const head = ["Lowest", "Second", "Middle", "Fourth", "Highest"].map((n, q) => `<th>${n}<br><span class="small">${range(fifths[q])}</span></th>`).join("");
   $("inc-table").innerHTML = `<thead><tr><th>Category</th><th class="txt hide-sm">Years</th>${head}<th>City</th><th>Lowest ÷ highest</th></tr></thead><tbody>${rows}</tbody>`;
   const r = $("inc-table").querySelector("tr.sel td:last-child")?.textContent;
-  $("inc-lede").innerHTML = `The neighbourhoods in fifths by ${escapeHTML(lc(CENSUS[state.inc].long))} (2021 Census${incomeUp() ? "" : "; the lowest-income fifth has the highest rate"}), about 31 each, and every category's rate in each fifth: its count over its residents, per 100,000 a year over the latest five years. For ${escapeHTML(lcName(state.m))}, the lowest-income fifth's rate is <b>${r}</b> the highest-income fifth's.`;
+  $("inc-lede").innerHTML = `The neighbourhoods in fifths of about 31 each by ${escapeHTML(lc(CENSUS[state.inc].long))} in the 2021 Census${incomeUp() ? "" : ", where the lowest-income fifth has the highest rate on that measure"}, and every category's rate in each fifth. The rate is a category's count over the fifth's residents, per 100,000 a year over the latest five years. For ${escapeHTML(lcName(state.m))}, the lowest-income fifth's rate is <b>${r}</b> the highest-income fifth's.`;
   $("inc-note").textContent = "Shading runs along each row, from the fifth with the lowest rate to the highest. Rates are per resident: a fifth that holds downtown counts visitors' and workers' incidents against a small population.";
 }
 
@@ -281,7 +281,7 @@ function renderChange() {
     tip: (i) => `${nbhd[i].name}<br>${periodLabel(p0)}: <b>${fmtRate(a[i])}</b><br>${periodLabel(p1)}: <b>${fmtRate(b[i])}</b>` });
   $("chg-scatter").innerHTML = s.html;
   const rho = spearman(a, b);
-  $("chg-lede").innerHTML = `Each neighbourhood's ${escapeHTML(lcName(state.m))} per 100,000 residents a year in ${periodLabel(p0)} and ${periodLabel(p1)}: above the dashed line, it rose (${up} neighbourhoods); below, it fell (${down}). The city's rate went from ${fmtRate(c0)} to ${fmtRate(c1)} (${fmtChange(c0, c1)}). The two periods' order agrees at Spearman <b>${fmtR(rho?.r)}</b>: ${rho?.r > 0.8 ? "where it is high mostly stays high" : rho?.r > 0.5 ? "a fairly stable pattern" : "a pattern that shifts a good deal, partly from small numbers"}.`;
+  $("chg-lede").innerHTML = `Each neighbourhood's ${escapeHTML(lcName(state.m))} per 100,000 residents a year in ${periodLabel(p0)} and ${periodLabel(p1)}. It rose in the ${up} neighbourhoods above the dashed line and fell in the ${down} below it. The city's rate went from ${fmtRate(c0)} to ${fmtRate(c1)}, a change of ${fmtChange(c0, c1)}. The two periods' order agrees at Spearman <b>${fmtR(rho?.r)}</b>: ${rho?.r > 0.8 ? "where it is high mostly stays high" : rho?.r > 0.5 ? "a fairly stable pattern" : "a pattern that shifts a good deal, partly from small numbers"}.`;
 }
 
 // ---- 7. what goes with what ------------------------------------------------------------------------
@@ -307,14 +307,14 @@ function renderCorr() {
   if (!keys.includes(state.sx)) state.sx = `c:${state.inc}`;
   $("census-list").innerHTML = rc.map(({ k, v }) => corrItem(k, v)).join("");
   $("other-list").innerHTML = ro.map(({ k, v }) => corrItem(k, v)).join("");
-  $("corr-lede").innerHTML = `How closely ${escapeHTML(lcName(state.m))} per 100,000 residents (${periodLabel()}) follows each measure across the neighbourhoods: Spearman rank correlation, 1 the same order, −1 the reverse. Correlation across neighbourhoods says nothing about individual people, and much of it runs through what the measures share (density, renting, downtown). Choose a measure to see its neighbourhoods.`;
+  $("corr-lede").innerHTML = `How closely ${escapeHTML(lcName(state.m))} per 100,000 residents in ${periodLabel()} follows each measure across the neighbourhoods. The measure is Spearman's rank correlation, on which 1 means the same order and −1 the reverse. Correlation across neighbourhoods says nothing about individual people. Much of it runs through what the measures share, such as density, renting and a downtown location. Choose a measure to see its neighbourhoods.`;
   const x = corrX(state.sx);
   const s = nbScatter({ pick: state.nb, xs: x.values, ys: vs, zeroX: false, fx: (v) => fmtU(x.unit, v, true), fy: fmtRate,
     xLabel: `${escapeHTML(x.label)}${x.year ? `, ${x.year}` : ""}`, yLabel: `${escapeHTML(CAT[state.m].short)} per 100,000 a year, ${periodLabel()}`,
     tip: (i) => `${nbhd[i].name}<br>${x.short}: <b>${fmtU(x.unit, x.values[i])}</b><br>${CAT[state.m].short}: <b>${fmtRate(vs[i])}</b>` });
   $("scatter").innerHTML = s.html;
   const r = spearman(vs, x.values);
-  $("scatter-caption").innerHTML = `Spearman <b>${fmtR(r?.r)}</b> across ${s.n} neighbourhoods. Each dot is a neighbourhood; the axes end at the 98th percentile.`
+  $("scatter-caption").innerHTML = `Spearman <b>${fmtR(r?.r)}</b> across ${s.n} neighbourhoods. Each dot is a neighbourhood. The axes end at the 98th percentile.`
     + (state.sx.startsWith("c:") ? defNote([state.sx.slice(2)]) : "");
 }
 document.addEventListener("click", (e) => {
@@ -346,11 +346,11 @@ function renderMatrix() {
   const best = pairs.filter(([a, b]) => !nested(a, b)).sort((x, y) => y[2] - x[2])[0];
   const mean = (c) => sum(pairs.filter(([a, b]) => a === c || b === c).map((p) => p[2])) / (cats.length - 1);
   const loner = [...cats].sort((a, b) => mean(a) - mean(b))[0];
-  $("mx-lede").innerHTML = `How each pair of categories' rates per 100,000 (latest five years) line up across the neighbourhoods (Spearman). The closest pair is ${escapeHTML(lcName(best[0]))} and ${escapeHTML(lcName(best[1]))} (<b>${fmtR(best[2])}</b>); ${escapeHTML(lcName(loner))} go least with the rest (average <b>${fmtR(mean(loner))}</b>), following a geography of their own.`;
+  $("mx-lede").innerHTML = `How each pair of categories' rates per 100,000 over the latest five years line up across the neighbourhoods, by Spearman's rank correlation. The closest pair is ${escapeHTML(lcName(best[0]))} and ${escapeHTML(lcName(best[1]))}, at <b>${fmtR(best[2])}</b>, while ${escapeHTML(lcName(loner))} go least with the rest, at an average of <b>${fmtR(mean(loner))}</b>, following a geography of their own.`;
 }
 
-$("method-note").textContent = `Built ${D.built} from files retrieved ${D.retrieved}. Counts are the police's own neighbourhood assignment (records without one are left out); `
-  + "rates divide by the 2021 Census population of each neighbourhood for every period. Map classes are sixths (thirds when crossed with income) of the neighbourhoods. "
+$("method-note").textContent = `Built ${D.built} from files retrieved ${D.retrieved}. Counts use the police's own neighbourhood assignment, leaving out records without one. `
+  + "Rates divide by the 2021 Census population of each neighbourhood for every period. Map classes are sixths of the neighbourhoods, or thirds when crossed with income. "
   + "Correlations are Spearman's, on rates per 100,000.";
 
 function render() {

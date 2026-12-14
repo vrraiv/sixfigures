@@ -228,7 +228,7 @@ function renderMap() {
     + (vs.some((v) => v == null) ? `<li><span class="key-sq hatch"></span>No figure</li>` : "");
   const unit = isMoney(m) ? `, the earlier figure in ${refYear(m, y)} dollars` : ", in percentage points";
   $("map-lede").innerHTML = change
-    ? `${escapeHTML(MEASURES[m].long)}: the change from ${source(m, prev)} to ${source(m, y)}${unit}. Red fell, blue rose; the middle class is the fifth of neighbourhoods that changed least.${near06(m, [prev, y])}`
+    ? `${escapeHTML(MEASURES[m].long)}: the change from ${source(m, prev)} to ${source(m, y)}${unit}. Red marks a fall and blue a rise. The middle class is the fifth of neighbourhoods that changed least.${near06(m, [prev, y])}`
     : `${escapeHTML(MEASURES[m].long)}, ${yearLabel(m, y)}, in sixths of the neighbourhoods: the darkest are the sixth with the highest figures in that census.${near06(m, [y])}`;
   markPick();
 }
@@ -286,7 +286,7 @@ function renderRanks() {
   $("rank-bottom").innerHTML = bottom.map((j) => rankRow(m, y, j, r, scale, prev, py)).join("");
   const missing = nbhd.length - r.order.length;
   $("rank-lede").innerHTML = `${escapeHTML(MEASURES[m].long)}, ${yearLabel(m, y)}, ${r.order.length} neighbourhoods${missing ? ` (${missing} without a figure)` : ""}. `
-    + `The tick on each bar marks the city (${fmt(m, city(m, y))}).${prev ? ` Arrows: places gained or lost since ${py}.` : ""} Pick a name to find it on the map.${near06(m, [y])}`;
+    + `The tick on each bar marks the city, at ${fmt(m, city(m, y))}.${prev ? ` The arrows show places gained or lost since ${py}.` : ""} Pick a name to find it on the map.${near06(m, [y])}`;
 }
 
 // ---- 3. biggest changes ----------------------------------------------------------
@@ -358,10 +358,10 @@ function renderChanges() {
   $("change-down").innerHTML = down.map((r) => changeRow(m, pair, r, scale, false)).join("") || `<li class="none">No neighbourhood fell.</li>`;
   const unit = isMoney(m) ? `, ${refYear(m, a)} figures in ${refYear(m, b)} dollars` : ", in percentage points";
   $("change-lede").innerHTML = `${escapeHTML(MEASURES[m].long)}, ${source(m, a)} to ${source(m, b)}${unit}. `
-    + `Each row runs from the earlier figure (open dot) to the later one. The city changed by ${fmtChange(m, c.cityD)}.${near06(m, pair)}`;
+    + `Each row runs from the earlier figure, the open dot, to the later one. The city changed by ${fmtChange(m, c.cityD)}.${near06(m, pair)}`;
   $("strip").innerHTML = strip(m, pair, c);
   const rose = c.rows.filter((r) => r.d > 0).length, fell = c.rows.filter((r) => r.d < 0).length;
-  $("strip-caption").innerHTML = `All ${c.rows.length} neighbourhoods with figures in both censuses, from the biggest fall to the biggest rise: ${rose} rose, ${fell} fell. The dark line marks the city's change.`;
+  $("strip-caption").innerHTML = `All ${c.rows.length} neighbourhoods with figures in both censuses, from the biggest fall to the biggest rise, of which ${rose} rose and ${fell} fell. The dark line marks the city's change.`;
 }
 
 // ---- sections 4-7 share: the four censuses as one light-to-dark blue ramp ----------
@@ -410,7 +410,7 @@ function renderSpread() {
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((q) => lo + q * (hi - lo));
   $("spread").innerHTML = html + `<div class="sp-axis"><span class="sp-year"></span><div class="sp-ticks">${ticks.map((v, k) => `<span style="left:${k * 25}%">${fmtShort(m, v)}${k === 4 ? "+" : ""}</span>`).join("")}</div><span class="sp-stat">median</span></div>`;
   $("spread-lede").innerHTML = `${escapeHTML(MEASURES[m].long)}${real ? `, earlier censuses in ${refYear(m, "2021")} dollars` : ", as published"}. `
-    + `Each dot is a neighbourhood; the bar spans the middle 80% of them (10th to 90th percentile) and the dark tick marks the median.`;
+    + `Each dot is a neighbourhood; the bar spans the middle 80% of them, from the 10th to the 90th percentile, and the dark tick marks the median.`;
   yearKey($("spread-key"), (y) => `${yearLabel(m, y)} · ${rows[ys.indexOf(y)].n} neighbourhoods`, ys);
 }
 $("spread-real").addEventListener("change", (e) => {
@@ -465,8 +465,8 @@ function renderCorr() {
     const lo = k ? R_EDGES[k - 1] : -1, hi = k < R_EDGES.length ? R_EDGES[k] : 1;
     return `<li><span class="key-sq" style="background:${col}"></span>${fmtR(lo)} to ${fmtR(hi)}</li>`;
   }).join("");
-  $("corr-lede").innerHTML = `How closely each pair of measures rises and falls together across the neighbourhoods in the ${y} census (Spearman rank correlation: 1, the same order; −1, the reverse; 0, unrelated). `
-    + `<span class="wide-only">The rows and columns of the selected measure are outlined. </span><span class="narrow-only">Here: ${escapeHTML(lc(MEASURES[m].long))} against each other measure. </span>Choose a pair to see its neighbourhoods.`;
+  $("corr-lede").innerHTML = `How closely each pair of measures rises and falls together across the neighbourhoods in the ${y} census. The measure is Spearman's rank correlation, on which 1 means the same order, −1 the reverse and 0 that the two are unrelated. `
+    + `<span class="wide-only">The rows and columns of the selected measure are outlined. </span><span class="narrow-only">The list shows ${escapeHTML(lc(MEASURES[m].long))} against each other measure. </span>Choose a pair to see its neighbourhoods.`;
   renderScatter();
 }
 // The explorer's axis menus: every measure, grouped as in the measure bar.
@@ -545,9 +545,9 @@ function renderScatter() {
     <div class="sc-box">${grid}${yt}${dots}</div>
     <div class="sc-xticks">${xt}</div>
     <div class="sc-x">${defined(a, escapeHTML(MEASURES[a].long))}, ${refYear(a, y)}</div>`;
-  const stat = a === b ? "the same measure on both axes; pick two different ones" : v ? `correlation <b>${fmtR(v.r)}</b> across ${v.n} neighbourhoods` : "too few neighbourhoods with both";
+  const stat = a === b ? "the same measure is on both axes, so pick two different ones" : v ? `correlation <b>${fmtR(v.r)}</b> across ${v.n} neighbourhoods` : "too few neighbourhoods with both";
   $("scatter-caption").innerHTML = `${y} census: ${stat}. `
-    + `Each dot is a neighbourhood${y === "2006" ? "" : "; open one on the map"}. Pick any two measures, or choose a cell above.`
+    + `Each dot is a neighbourhood${y === "2006" ? "" : ", which opens on the map when chosen"}. Pick any two measures, or choose a cell above.`
     + defNote([a, b]);
 }
 
@@ -578,7 +578,7 @@ function renderShift() {
       <span class="sh-val">${fmtR(r0)} → ${fmtR(r1)}</span></button></li>`;
   }).join("") || `<li class="none">No pairs to show.</li>`;
   $("shift-lede").innerHTML = `The pairs of measures whose correlation across neighbourhoods changed most between the ${a} and ${b} censuses${state.shiftOnly ? `, among pairs with ${escapeHTML(lc(MEASURES[state.m].long))}` : ""}. `
-    + `Each strip runs from −1 to 1; the dots are the censuses. Choose a pair to see it in the chart above.`;
+    + `Each strip runs from −1 to 1, with a dot for each census. Choose a pair to see it in the chart above.`;
   yearKey($("shift-key"));
 }
 $("shift-only").addEventListener("change", (e) => {
@@ -610,17 +610,17 @@ function renderGap() {
     <span class="gp-name">${escapeHTML(shortName(m))}</span>
     <span class="gp-bars">${YEARS.map((y, k) => r[k] == null ? "" : `<span class="gp-bar" data-tip="${escapeHTML(`${MEASURES[m].long}, ${refYear(m, y)}: the 90th-percentile neighbourhood has ${r[k].toFixed(2)} times the 10th's`)}"><span class="gp-fill" style="width:${(r[k] / max * 100).toFixed(1)}%;background:${YEAR_COLOR[y]}"></span><span class="gp-val">${r[k].toFixed(1)}×</span></span>`).join("")}</span>
   </li>`).join("");
-  $("gap-lede").innerHTML = `For each dollar measure, the figure of the neighbourhood at the 90th percentile divided by the one at the 10th, in each census: 2× means the higher one has twice the lower one's. Ratios don't depend on inflation.`;
+  $("gap-lede").innerHTML = `For each dollar measure, the figure of the neighbourhood at the 90th percentile divided by the one at the 10th, in each census. A ratio of 2× means the higher one has twice the lower one's figure. Ratios do not depend on inflation.`;
   yearKey($("gap-key"));
 }
 
 $("method").textContent = "Neighbourhood figures combine the dissemination areas in each of the City's 158 neighbourhoods. "
-  + "Shares are summed from counts; income medians are interpolated from income groups (2011 household income: the median of the areas' medians, weighted by households); "
-  + "dwelling value, owner costs and rent are the median of the areas' medians, weighted by owner or renter households; published rates are weighted averages. "
-  + "A neighbourhood is left out when areas holding less than half of its households (or owners, renters, people) have a figure. City figures are Statistics Canada's. "
-  + "2006 has the 19 measures its profile publishes on the same terms (the three shelter-cost shares on a base that also counts households with zero or negative income); each of its areas counts toward the neighbourhood covering most of it, as in the later censuses. "
+  + "Shares are summed from counts, while income medians are interpolated from income groups, except 2011 household income, which is the median of the areas' medians, weighted by households. "
+  + "Dwelling value, owner costs and rent are the median of the areas' medians, weighted by owner or renter households. Published rates are weighted averages. "
+  + "A neighbourhood is left out when the areas with a figure hold less than half of its households, or of its owners, renters or people. City figures are Statistics Canada's. "
+  + "The 2006 Census has the 19 measures its profile publishes on the same terms, with the three shelter-cost shares on a base that also counts households with zero or negative income. Each of its areas counts toward the neighbourhood covering most of it, as in the later censuses. "
   + "Dollar changes restate the earlier figure with Toronto's consumer price index. "
-  + "Correlations are Spearman rank correlations across the neighbourhoods with both figures; the gap is the 90th-percentile neighbourhood's figure over the 10th's.";
+  + "Correlations are Spearman rank correlations across the neighbourhoods with both figures. The gap is the 90th-percentile neighbourhood's figure over the 10th's.";
 
 renderCards();
 renderMap();
