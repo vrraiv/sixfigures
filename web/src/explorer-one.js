@@ -28,7 +28,7 @@ function renderHist() {
   $("hist").innerHTML = histHTML(d, vs);
   const med = quantile(s, 0.5), q1 = quantile(s, 0.25), q3 = quantile(s, 0.75), pk = S.nb == null ? null : vs[S.nb];
   const loI = vs.indexOf(s[0]), hiI = vs.indexOf(s.at(-1));
-  $("dist-lede").innerHTML = `${escapeHTML(when())}: the median neighbourhood is at <b>${fmt(d, med)}</b> (the dark line), and the middle half lie between ${fmt(d, q1)} and ${fmt(d, q3)}. They run from ${fmt(d, s[0])} (${escapeHTML(nbhd[loI].name)}) to ${fmt(d, s.at(-1))} (${escapeHTML(nbhd[hiI].name)})${s.length < N ? `; ${N - s.length} have no figure` : ""}.${pk == null ? "" : ` ${escapeHTML(nbhd[S.nb].name)}, in orange, is at <b>${fmt(d, pk)}</b>.`}`;
+  $("dist-lede").innerHTML = `${escapeHTML(when())}: the median neighbourhood is at <b>${fmt(d, med)}</b> (the dark line), with the middle half between ${fmt(d, q1)} and ${fmt(d, q3)}. They run from ${fmt(d, s[0])} (${escapeHTML(nbhd[loI].name)}) to ${fmt(d, s.at(-1))} (${escapeHTML(nbhd[hiI].name)})${s.length < N ? `; ${N - s.length} have no figure` : ""}.${pk == null ? "" : ` ${escapeHTML(nbhd[S.nb].name)}, in orange, is at <b>${fmt(d, pk)}</b>.`}`;
 }
 
 // ---- 3. highest and lowest ---------------------------------------------------------------------------
@@ -79,7 +79,7 @@ function renderTrend() {
   const a = p50[0], b = p50.at(-1), spread0 = p75[0] - p25[0], spread1 = p75.at(-1) - p25.at(-1);
   // a gap between two figures is in the measure's units of difference: percentage points for a share, not percent
   const gap = (v) => fmtDiff(d, v).replace(/^[+−±]/, "");
-  $("trend-lede").innerHTML = `From ${escapeHTML(when(0))} to ${escapeHTML(when(n - 1))} the median neighbourhood went from ${fmt(d, a)} to <b>${fmt(d, b)}</b> (${fmtDiff(d, b - a)}), and the gap between the 25th and 75th percentile neighbourhoods ${Math.abs(spread1 - spread0) < Math.abs(spread0) * 0.05 ? "held about steady" : spread1 > spread0 ? "widened" : "narrowed"} (${gap(spread0)} to ${gap(spread1)}). Pick a point to move the map to it${pk ? "" : "; pick a neighbourhood to add its line"}.`;
+  $("trend-lede").innerHTML = `From ${escapeHTML(when(0))} to ${escapeHTML(when(n - 1))}, the median neighbourhood went from ${fmt(d, a)} to <b>${fmt(d, b)}</b> (${fmtDiff(d, b - a)}). The gap between the 25th and 75th percentile neighbourhoods ${Math.abs(spread1 - spread0) < Math.abs(spread0) * 0.05 ? "held about steady" : spread1 > spread0 ? "widened" : "narrowed"} (${gap(spread0)} to ${gap(spread1)}). Pick a point to move the map to it${pk ? "" : ", or a neighbourhood to add its line"}.`;
 }
 
 // ---- 5. biggest changes between two periods -----------------------------------------------------------
@@ -115,7 +115,7 @@ function renderStability() {
       <span class="cl-bar"><span class="cl-zero"></span><span class="cl-fill" style="${rs[k] >= 0 ? "left:50%" : `left:${50 - Math.abs(rs[k]) * 50}%`};width:${Math.abs(rs[k] ?? 0) * 50}%;background:${rColor(rs[k] ?? 0)}"></span></span>
       <span class="cl-val">${fmtR(rs[k])}</span></button></li>`)).join("");
   const far = rs.findIndex((r) => r != null), r0 = rs[far];
-  $("stab-lede").innerHTML = `How closely each period's ranking of the neighbourhoods matches ${escapeHTML(when())}'s (Spearman rank correlation: 1 is the same order). Against ${escapeHTML(when(far))} it is <b>${fmtR(r0)}</b>: ${r0 > 0.9 ? "the order has barely changed" : r0 > 0.7 ? "mostly the same places at the top and bottom" : r0 > 0.4 ? "a good deal of reshuffling" : "little of the order carries over, which for small counts is partly noise"}. Pick a period to move to it.`;
+  $("stab-lede").innerHTML = `How closely each period's ranking of the neighbourhoods matches ${escapeHTML(when())}'s, measured by Spearman's rank correlation, on which 1 is the same order. Against ${escapeHTML(when(far))} it is <b>${fmtR(r0)}</b>: ${r0 > 0.9 ? "the order has barely changed" : r0 > 0.7 ? "mostly the same places at the top and bottom" : r0 > 0.4 ? "a good deal of reshuffling" : "little of the order carries over, which for small counts is partly noise"}. Pick a period to move to it.`;
 }
 
 // ---- 7. what it goes with: every other measure, at its period nearest this one ----------------------------
@@ -146,7 +146,7 @@ async function renderRelated() {
   $("rel-other").innerHTML = other.map(item).join("");
   $("rel-same").innerHTML = same.map(item).join("") || `<li class="ex-none">This source has no other measure.</li>`;
   $("rel-same-h").textContent = `From the same source (${SRC[d.source].label})`;
-  $("rel-lede").innerHTML = `The measures whose ranking of the neighbourhoods is closest to ${escapeHTML(lc(d.label))}'s in ${escapeHTML(when())}, or most nearly its reverse, out of the other ${C.measures.length - 1}: Spearman rank correlation, each measure at its period nearest ${escapeHTML(d.periods[p])}. Measures from the same source often count nearly the same thing, so they are listed apart, and no other source gets more than ${PER_SOURCE} places. A correlation across neighbourhoods says nothing about individual people, and none of this shows cause. Pick one to set it beside this measure.`;
+  $("rel-lede").innerHTML = `The measures whose ranking of the neighbourhoods is closest to ${escapeHTML(lc(d.label))}'s in ${escapeHTML(when())}, or most nearly its reverse, out of the other ${C.measures.length - 1}. The measure is Spearman's rank correlation, with each measure at its period nearest ${escapeHTML(d.periods[p])}. Measures from the same source often count nearly the same thing, so they are listed apart, and no other source gets more than ${PER_SOURCE} places. A correlation across neighbourhoods says nothing about individual people, and none of this shows cause. Pick one to set it beside this measure.`;
 }
 // the closest measure from another source, for "Add a measure"; null until the list has been drawn
 export const suggestion = () => $("rel-other").querySelector("[data-m]")?.dataset.m ?? null;

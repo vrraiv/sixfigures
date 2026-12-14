@@ -195,7 +195,7 @@ function draw() {
 }
 
 $("method-note").textContent = `Built ${C.built}. ${C.measures.length} measures from ${C.sources.length} sources, each summed or averaged to the City's 158 neighbourhoods as its own page describes. `
-  + "Map classes are sixths of the neighbourhoods (thirds when two measures share a map). Correlations are Spearman's rank correlation, over the neighbourhoods with a figure in both.";
+  + "Map classes are sixths of the neighbourhoods, or thirds when two measures share a map. Correlations are Spearman's rank correlation, over the neighbourhoods with a figure in both.";
 
 initOne(api);
 initTwo(api);

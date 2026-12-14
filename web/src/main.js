@@ -155,7 +155,7 @@ async function paintView() {
     // The legend already names this measure: don't leave the last one's colours under it.
     for (const dauid of f.dauids) map.removeFeatureState({ source: src, sourceLayer: "da", id: dauid }, "cls");
     paintFailed = true;
-    showToast("Couldn't load this measure's figures. Check your connection.", 15000, { label: "Try again", run: paintView });
+    showToast("Could not load this measure's figures. Check your connection.", 15000, { label: "Try again", run: paintView });
     return;
   }
   if (token !== paintToken) return;
@@ -222,7 +222,7 @@ function legendModel() {
     items,
     footer: money ? `City of Toronto ${d.stat}: ${fmtMoney(stats.city)}` : `City of Toronto as a whole: ${fmtPct(stats.city)}`,
     note: meta.zero_class
-      ? `DAs at 0% form the first class; the rest of 2016 and 2021 DAs combined are split into fifths, so a colour means the same share in both years.`
+      ? `DAs at 0% form the first class. The rest of 2016 and 2021 DAs combined are split into fifths, so a colour means the same share in both years.`
       : `Classes split 2016 and 2021 DAs combined into sixths, so a colour means the same ${money ? "dollars" : "share"} in both years.`,
   };
 }
@@ -663,7 +663,7 @@ function detailsModel(p, note) {
           : `Since ${refYear(m, "2016")}: ${fmtPP(Math.round((v - v16) * 10) / 10)} (from ${fmtPct(v16)}), ${pctl}.${d.cerb ? " 2020 includes one-off pandemic benefits (CERB)." : ""}`,
       });
     }
-    if (p.rel !== 1) lines.push({ note: true, text: `This DA's boundary changed between 2016 and 2021, so ${view === "2016" ? "2021" : "2016"} figures can't be compared directly.` });
+    if (p.rel !== 1) lines.push({ note: true, text: `This DA's boundary changed between 2016 and 2021, so ${view === "2016" ? "2021" : "2016"} figures cannot be compared directly.` });
     lines.push({ text: `Population ${view}: ${fmtCount(p[y.pop])} · Households: ${fmtCount(p.hh)}` });
   }
   return {
@@ -697,7 +697,7 @@ function distModel(p) {
       value,
       ref: 0,
       fmt: pts ? fmtPts : fmtDiffShort(m),
-      caption: `Change across the ${fmtCount(meta.change.comparable)} comparable Toronto DAs${unit}. This DA in orange; the line marks no change.`,
+      caption: `Change across the ${fmtCount(meta.change.comparable)} comparable Toronto DAs${unit}. This DA is in orange. The line marks no change.`,
     };
   }
   if (p[m] == null) return null;
@@ -710,7 +710,7 @@ function distModel(p) {
     fmt: fmtAxis(m),
     zero: money ? "$0" : "0%",
     max: money ? Infinity : 100,
-    caption: `${d.long} across ${fmtCount(stats.n)} Toronto DAs, ${refYear(m, view)}. This DA in orange; the line marks the ${city} (${fmtVal(m, stats.city)}).`,
+    caption: `${d.long} across ${fmtCount(stats.n)} Toronto DAs, ${refYear(m, view)}. This DA is in orange. The line marks the ${city} (${fmtVal(m, stats.city)}).`,
   };
 }
 
@@ -773,7 +773,7 @@ async function carryPin(toSrc) {
   const there = await figures[toSrc].load().then((f) => !!f.props(dauid), () => false);
   if (sourceOf(view) !== toSrc) return; // toggled back while waiting
   if (there) setPin({ source: toSrc, dauid });
-  else showToast(`Unpinned DA ${dauid}: its figures for the other census didn't load. Pin it again.`, 5000);
+  else showToast(`Unpinned DA ${dauid}: its figures for the other census did not load. Pin it again.`, 5000);
 }
 
 document.addEventListener("click", (e) => {
@@ -819,7 +819,7 @@ async function showDetails(source, dauid, lngLat, note) {
   try {
     await figures[source].load(...groupOf(select.value));
   } catch {
-    if (token === detailsToken) showToast("Couldn't load this DA's figures. Check your connection.", 15000, { label: "Try again", run: () => showDetails(source, dauid, lngLat, note) });
+    if (token === detailsToken) showToast("Could not load this DA's figures. Check your connection.", 15000, { label: "Try again", run: () => showDetails(source, dauid, lngLat, note) });
     return;
   }
   if (token !== detailsToken) return;
@@ -862,7 +862,7 @@ document.addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(location.href);
     showToast("Link copied. It opens this view with this DA selected.", 3000);
   } catch {
-    showToast("Couldn't copy; copy the address bar instead.", 4000);
+    showToast("Could not copy the link. Copy the address bar instead.", 4000);
   }
 });
 
@@ -891,7 +891,7 @@ async function openLinkedDA(dauid) {
   }
   const res = index.resolve(dauid);
   if (res.status === "match") goTo(res.results[0], "da");
-  else setStatus(`The linked DA ${dauid} isn't a City of Toronto dissemination area.`, "error");
+  else setStatus(`The linked DA ${dauid} is not a City of Toronto dissemination area.`, "error");
 }
 
 // A shared link's pinned DA (vs=): pin it once its tile has loaded.
@@ -901,7 +901,7 @@ async function pinLinkedDA(dauid) {
   const there = await figures[source].load().then((f) => !!f.props(dauid), () => null);
   if (sourceOf(view) !== source) return;
   if (there) setPin({ source, dauid });
-  else showToast(there == null ? `The link's pinned DA ${dauid} couldn't be checked: its figures didn't load.` : `The link's pinned DA ${dauid} isn't a dissemination area of the ${yearOf(view)} Census, so nothing is pinned.`, 5000);
+  else showToast(there == null ? `The link's pinned DA ${dauid} could not be checked: its figures did not load.` : `The link's pinned DA ${dauid} is not a dissemination area of the ${yearOf(view)} Census, so nothing is pinned.`, 5000);
 }
 
 $("sheet-close").addEventListener("click", closeDetails);
@@ -1029,7 +1029,7 @@ function loadIndex() {
     return index;
   })().catch((err) => {
     indexPromise = null;
-    setStatus("Couldn't load the address list. Check your connection and try again.", "error");
+    setStatus("Could not load the address list. Check your connection and try again.", "error");
     throw err;
   });
   return indexPromise;
@@ -1099,7 +1099,7 @@ async function goTo(hit, kind) {
   }
   const [f] = map.querySourceFeatures(source, { sourceLayer: "da", filter: ["==", ["get", "dauid"], das[0].dauid] });
   if (!f) {
-    setStatus(`Found ${label} in DA ${das[0].dauid}, but its map data didn't load. Try zooming in.`, "error");
+    setStatus(`Found ${label} in DA ${das[0].dauid}, but its map data did not load. Try zooming in.`, "error");
     return;
   }
   setStatus("");
@@ -1111,7 +1111,7 @@ function renderChoices(res) {
   const what = res.kind === "intersection" ? "intersections match" : "places have that address";
   const items = res.results.map((h, i) =>
     `<li><button type="button" data-i="${i}">${escapeHTML(h.label)}${h.detail ? ` <span>${escapeHTML(h.detail)}</span>` : ""}</button></li>`);
-  const more = res.more ? `<p class="hint">${res.more} more not shown; add a street type or direction to narrow it down.</p>` : "";
+  const more = res.more ? `<p class="hint">${res.more} more not shown. Add a street type or direction to narrow it down.</p>` : "";
   setStatus(`${res.results.length} ${what}. Pick one:`, "info", `<ul class="choices">${items.join("")}</ul>${more}`);
   statusBox.querySelectorAll("button[data-i]").forEach((btn) =>
     btn.addEventListener("click", () => goTo(res.results[+btn.dataset.i], res.kind)));
@@ -1173,7 +1173,7 @@ async function goToNbhd({ id, name }) {
     const c = (await figures[source].load()).files.common;
     ids = c.dauid.filter((_, k) => c.nbhd_id[k] === id);
   } catch {
-    return setStatus("Couldn't load the neighbourhoods. Check your connection and try again.", "error");
+    return setStatus("Could not load the neighbourhoods. Check your connection and try again.", "error");
   }
   daBoxes ??= new Map([...index.y2016.das, ...index.das].map(([dauid, w, s, e, n]) => [dauid, [w, s, e, n]]));
   const b = ids.map((d) => daBoxes.get(d)).filter(Boolean).reduce((a, d) => [Math.min(a[0], d[0]), Math.min(a[1], d[1]), Math.max(a[2], d[2]), Math.max(a[3], d[3])], [Infinity, Infinity, -Infinity, -Infinity]);
@@ -1470,7 +1470,7 @@ async function render() {
   dlgImg.src = snap.url;
   const notes = [`${canvas.width} × ${canvas.height} px`];
   if (!hasDA) notes.push("Click a DA (or search) before snipping to outline, label and describe it.");
-  if (labelHidden) notes.push("The selected DA's label point is outside this area; snip around it to label it.");
+  if (labelHidden) notes.push("The selected DA's label point is outside this area. Snip around it to label it.");
   dlgInfo.textContent = notes.join(" · ");
 }
 
@@ -1481,7 +1481,7 @@ async function openPreview(region) {
   try {
     await render();
   } catch {
-    dlgInfo.textContent = "Couldn't create the image in this browser.";
+    dlgInfo.textContent = "Could not create the image in this browser.";
   }
 }
 
@@ -1508,7 +1508,7 @@ dlg.querySelector(".snap-actions").addEventListener("click", async (e) => {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": snap.blob })]);
       dlgInfo.textContent = "Copied to the clipboard. Paste it anywhere.";
     } catch {
-      dlgInfo.textContent = "This browser didn't allow copying images; use Download PNG instead.";
+      dlgInfo.textContent = "This browser did not allow copying images. Use Download PNG instead.";
     }
   }
 });

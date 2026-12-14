@@ -83,7 +83,7 @@ test("same address in several former municipalities asks which one", () => {
 test("graceful failures", () => {
   let r = idx.resolve("99999 Yonge St");
   assert.equal(r.status, "error");
-  assert.match(r.message, /isn't an official address/);
+  assert.match(r.message, /is not an official address/);
   assert.match(r.hint, /Nearest listed numbers/);
   r = idx.resolve("100 City Centre Dr, Mississauga");
   assert.match(r.message, /City of Toronto only/);

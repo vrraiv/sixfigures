@@ -52,7 +52,7 @@ function renderCards() {
     card("Minutes of subway delay in the month", S.months, subTotal("minutes"), fmtN),
     card(`Bicycles a day at ${K.sites.length} counters`, K.months, K.daily, fmtN),
   ].join("");
-  $("glance-lede").innerHTML = "Each source's latest whole month, against the same month a year before; the lines show the three years to it. "
+  $("glance-lede").innerHTML = "Each source's latest whole month, against the same month a year before, with lines for the three years to it. "
     + "The sources are published on their own schedules, so the months differ: each card names its own.";
 }
 
@@ -66,7 +66,7 @@ function rolling(months, vals, base) {
   const b = tot[months.indexOf(`${base}-12`)];
   return tot.map((v) => (v == null || !b ? null : (v / b) * 100));
 }
-const splitNote = `The files' labels can't tell the two apart from ${ml(B.split_unknown[0])} to ${ml(B.split_unknown[1])}: plans sold in those years were filed as casual.`;
+const splitNote = `The files' labels cannot tell the two apart from ${ml(B.split_unknown[0])} to ${ml(B.split_unknown[1])}: plans sold in those years were filed as casual.`;
 function renderMonths() {
   const bl = B.months.map(ml), rl = R.months.map(ml), sl = S.months.map(ml);
   const fareFrom = R.fare.findIndex((v) => v != null);
@@ -115,7 +115,7 @@ function renderMonths() {
     "The number of incidents that held a train, by line. About two in three incidents the TTC logs hold no train and are not counted here."),
     panel(`Bicycles a day at ${K.sites.length} counters`, chart({ labels: K.months.map(ml), fmt: fmtBig, tipLabel: (_, k) => mlLong(K.months[k]),
       lines: [{ name: "Bicycles a day", color: DARK, values: K.daily }] }),
-    `The City's permanent counters at ${K.sites.map((s) => escapeHTML(s.replace(/,? \(.*\)$/, ""))).join("; ")}: both directions, averaged over the month's days and added. Only these ${K.sites.length} have counted in every month since ${ml(K.months[0])}; every bicycle is counted, not only Bike Share's.`),
+    `The City's permanent counters at ${K.sites.map((s) => escapeHTML(s.replace(/,? \(.*\)$/, ""))).join("; ")}: both directions, averaged over the month's days and added. Only these ${K.sites.length} have counted in every month since ${ml(K.months[0])}. They count every bicycle, not only Bike Share's.`),
     panel("Who rides Bike Share", chart({ labels: bl, fmt: fmtPct0, tipLabel: (_, k) => mlLong(B.months[k]),
       lines: [{ name: "Casual riders' trips", color: MID, values: pctOf(B.casual, B.trips) }, { name: "Trips on an e-bike", color: ORANGE, values: ebike }] })
       + key([["Casual riders' share of trips", MID, "line"], ["E-bikes' share of trips", ORANGE, "line"]]),
@@ -123,7 +123,7 @@ function renderMonths() {
     panel("Ride-hail fare and wait", chart({ labels: rl.slice(fareFrom), fmt: (v) => v.toFixed(1), tipLabel: (_, k) => mlLong(R.months[fareFrom + k]),
       lines: [{ name: "Average fare, dollars", color: DARK, values: R.fare.slice(fareFrom) }, { name: "Average wait, minutes", color: ORANGE, values: R.wait.slice(fareFrom) }] })
       + key([["Average fare, dollars", DARK, "line"], ["Average wait, minutes", ORANGE, "line"]]),
-    "The fare is what the rider paid before discounts and tips, not adjusted for inflation; the wait is from the request to the pickup. Both are published from 2020."),
+    "The fare is what the rider paid before discounts and tips, not adjusted for inflation. The wait is the time from the request to the pickup. Both are published from 2020."),
   ].join("");
 }
 
@@ -143,8 +143,8 @@ function renderProfile() {
     + one("A day of the weekend", we, "The same for an average Saturday or Sunday, on its own scale.");
   const peak = (vs) => vs.indexOf(Math.max(...vs));
   $("prof-lede").innerHTML = `Bike Share trips by the hour they started, ${profYear}${profYear === +B.months.at(-1).slice(0, 4) && !B.months.at(-1).endsWith("-12") ? ` (to ${LONG[+B.months.at(-1).slice(5) - 1]})` : ""}, averaged over the year's days. `
-    + (wd.all ? `Weekday trips peak at ${hourLabel(peak(wd.all))}, weekend trips at ${hourLabel(peak(we.all))}. The files' labels can't tell members from casual riders in ${profYear}.`
-      : `On weekdays members' trips peak at ${hourLabel(peak(wd.member))} and casual riders' at ${hourLabel(peak(wd.casual))}; at the weekend, at ${hourLabel(peak(we.member))} and ${hourLabel(peak(we.casual))}.`);
+    + (wd.all ? `Weekday trips peak at ${hourLabel(peak(wd.all))}, weekend trips at ${hourLabel(peak(we.all))}. The files' labels cannot tell members from casual riders in ${profYear}.`
+      : `On weekdays members' trips peak at ${hourLabel(peak(wd.member))} and casual riders' at ${hourLabel(peak(wd.casual))}. At the weekend they peak at ${hourLabel(peak(we.member))} and ${hourLabel(peak(we.casual))} respectively.`);
 }
 
 // ---- 3b. subway delays: why, and where ------------------------------------------------------------------------
@@ -157,7 +157,7 @@ function renderDelays() {
     partialFrom: TT.cause_partial ? yl.length - 1 : null,
     bars: TT.causes.map((c, k) => ({ name: c, color: CAUSE_COLORS[k], values: TT.cause_minutes[k] })) })
     + key(TT.causes.map((c, k) => [c, CAUSE_COLORS[k]])),
-  `Every delay that held a subway train, by year and by the cause group of the TTC's code${TT.cause_partial ? `; ${TT.cause_years.at(-1)} runs to ${lastMonth}` : ""}. Line 3 (Scarborough) closed in July 2023.`);
+  `Every delay that held a subway train, by year and by the cause group of the TTC's code${TT.cause_partial ? `, with ${TT.cause_years.at(-1)} running to ${lastMonth}` : ""}. Line 3 (Scarborough) closed in July 2023.`);
   const st = TT.stations.filter((s) => s.minutes > 0).sort((a, b) => b.minutes - a.minutes);
   const top = st.slice(0, 15), max = top[0].minutes;
   const main = (s) => { const k = s.by.indexOf(Math.max(...s.by)); return `${TT.causes[k]} (${Math.round((s.by[k] / s.minutes) * 100)}%)`; };
@@ -174,7 +174,7 @@ function renderDelays() {
 // figure: it had no station then.
 const TT = T.ttc;
 const sumModes = (w) => w.bus.map((v, i) => v + w.streetcar[i] + w.subway[i]);
-const fmtDate = (iso) => { const d = new Date(`${iso}T12:00`); return `${d.getDate()} ${LONG[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDate = (iso) => { const d = new Date(`${iso}T12:00`); return `${LONG[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
 const feedLabel = (k) => `${MON[+TT.feeds[k].slice(5, 7) - 1]} ${TT.feeds[k].slice(0, 4)}`;
 const NBM = NB.months, YEARS = [...new Set(NBM.filter((_, k) => NB.starts[k].some((v) => v != null)).map((m) => +m.slice(0, 4)))];
 const monthsOf = (y, mo) => NBM.map((m, k) => [m, k]).filter(([m, k]) => NB.starts[k].some((v) => v != null) && +m.slice(0, 4) === y && (!mo || +m.slice(5) === mo)).map(([, k]) => k);
@@ -337,19 +337,19 @@ function renderMap() {
   const none = nbhd.length - NB.stations.filter(Boolean).length;
   $("map-lede").innerHTML = isTTC() ? `${describe()}, by neighbourhood, in classes of about equal numbers of neighbourhoods. ${TTC_NOTES[state.m] ?? ""}${isRate() ? " Per resident, service is highest where many routes pass through few residents: downtown and around the subway's end stations." : ""}`
     : `${describe()}, by neighbourhood${diverging ? "" : ", in classes of about equal numbers of neighbourhoods"}. A neighbourhood's trips are those of the stations inside it; ${none} neighbourhoods have no station.`
-    + (state.m === "balance" ? " Under 100, more bikes leave than arrive, and Bike Share's trucks make up the difference: often the top of a hill." : "")
-    + (state.m === "change" ? ` Only neighbourhoods with ${fmtN(MIN_BASE)} trips or more in the earlier period; a new station nearby raises a neighbourhood's trips as surely as more riding does.` : "")
+    + (state.m === "balance" ? " Under 100, more bikes leave than arrive and Bike Share's trucks make up the difference, as is often the case at the top of a hill." : "")
+    + (state.m === "change" ? ` Only neighbourhoods with ${fmtN(MIN_BASE)} trips or more in the earlier period have a figure. A new station nearby raises a neighbourhood's trips as surely as more riding does.` : "")
     + (isRate() ? " Trips per resident are highest where people visit more than live: downtown, the waterfront, the parks." : "");
   markPick();
 }
 
 const TTC_NOTES = {
-  ttc_all: "A departure is a bus, streetcar or train leaving a stop in the neighbourhood: a route through it counts once at every stop. Counts are from the schedule, not of riders.",
-  ttc_bus: "A departure is a bus leaving a stop in the neighbourhood; a route through it counts once at every stop.",
+  ttc_all: "A departure is a bus, streetcar or train leaving a stop in the neighbourhood, so a route through it counts once at every stop. Counts are from the schedule, not of riders.",
+  ttc_bus: "A departure is a bus leaving a stop in the neighbourhood, so a route through it counts once at every stop.",
   ttc_streetcar: "Streetcars and Lines 5 and 6 (Eglinton and Finch West), each leaving a stop in the neighbourhood.",
-  ttc_subway: "A train leaving a station platform in the neighbourhood; most neighbourhoods have none.",
-  ttc_sunday: "Departures on a typical Sunday against a typical weekday: under 100%, the neighbourhood loses service at the weekend.",
-  ttc_frequent: "A stop served by six departures or more in every hour from 7 am to 7 pm on a weekday, at that stop (one side of the street); residents count where their dissemination area's centre is within 400 m of one, as the crow flies.",
+  ttc_subway: "A train leaving a station platform in the neighbourhood. Most neighbourhoods have none.",
+  ttc_sunday: "Departures on a typical Sunday against a typical weekday. Under 100%, the neighbourhood loses service at the weekend.",
+  ttc_frequent: "A stop served by six departures or more in every hour from 7 am to 7 pm on a weekday, at that stop, that is, on one side of the street. Residents count where their dissemination area's centre is within 400 m of one, as the crow flies.",
   ttc_rapid: "Within 800 m, as the crow flies, of a subway station or a Line 5 or 6 LRT stop, by dissemination area centre.",
 };
 
@@ -372,8 +372,8 @@ function renderRanks() {
 function ttcLine(i) {
   const f = TT.feeds.length - 1, w = TT.nb[f].weekday, all = w.bus[i] + w.streetcar[i] + w.subway[i];
   const parts = [["bus", w.bus[i]], ["streetcar and LRT", w.streetcar[i]], ["subway", w.subway[i]]].filter(([, v]) => v).map(([k, v]) => `${fmtN(v)} by ${k}`);
-  return ` On a weekday the TTC schedules <b>${fmtN(all)}</b> departures from its ${fmtN(TT.nb[f].stops[i])} stops (${parts.join(", ")}); `
-    + `${TT.nb[f].frequent[i].toFixed(0)}% of its residents live within 400 m of a stop served every 10 minutes all day, and ${TT.nb[f].rapid[i].toFixed(0)}% within 800 m of a subway or LRT station.`;
+  return ` On a weekday the TTC schedules <b>${fmtN(all)}</b> departures from its ${fmtN(TT.nb[f].stops[i])} stops (${parts.join(", ")}). `
+    + `Of its residents, ${TT.nb[f].frequent[i].toFixed(0)}% live within 400 m of a stop served every 10 minutes all day, and ${TT.nb[f].rapid[i].toFixed(0)}% within 800 m of a subway or LRT station.`;
 }
 function renderOne() {
   const i = state.nb;
@@ -415,7 +415,7 @@ function renderCorr() {
       <span class="cl-bar"><span class="cl-zero"></span><span class="cl-fill" style="${r >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;background:${rColor(r)}"></span></span>
       <span class="cl-val">${fmtR(r)}</span></button></li>`;
   }).join("");
-  $("corr-lede").innerHTML = `How closely ${lc(describe())} follows each 2021 Census measure across the neighbourhoods that have a figure (Spearman rank correlation: 1, the same order; −1, the reverse). ${isTTC() ? "Routes follow the main roads and the subway follows its lines, so these describe where the network runs as much as who it serves." : "Stations were put where riders were expected, so these describe where Bike Share is as much as who uses it."} Choose one to see its neighbourhoods.`;
+  $("corr-lede").innerHTML = `How closely ${lc(describe())} follows each 2021 Census measure across the neighbourhoods that have a figure. The measure is Spearman's rank correlation, on which 1 means the same order and −1 the reverse. ${isTTC() ? "Routes follow the main roads and the subway follows its lines, so these describe where the network runs as much as who it serves." : "Stations were put where riders were expected, so these describe where Bike Share is as much as who uses it."} Choose one to see its neighbourhoods.`;
   const c = state.sx, xs = census.measures[c].values["2021"];
   const idx = nbhd.map((_, i) => i).filter((i) => xs[i] != null && vs[i] != null);
   const sx = idx.map((i) => xs[i]).sort((a, b) => a - b), sy = idx.map((i) => vs[i]).sort((a, b) => a - b);
@@ -443,9 +443,9 @@ $("census-list").addEventListener("click", (e) => {
 });
 
 const lowLocated = B.months.map((m, k) => [m, B.located[k]]).filter(([m, v]) => m >= NBM[0] && v != null);
-$("method-note").textContent = `Bike Share trips are counted in the month they started; trips under a minute are left out. A neighbourhood's trips are those of the stations inside it, from ${ml(NBM[0])}: `
-  + `the files give a station's name but not where it is, so a station removed since is placed by the intersection it was named for, or not at all, `
-  + `and ${Math.min(...lowLocated.map(([, v]) => v * 100)).toFixed(1)}% to ${Math.max(...lowLocated.map(([, v]) => v * 100)).toFixed(1)}% of a month's trips started at a station with a place. `
+$("method-note").textContent = `Bike Share trips are counted in the month they started, leaving out trips under a minute. A neighbourhood's trips are those of the stations inside it, from ${ml(NBM[0])}. `
+  + `The files give a station's name but not where it is, so a station removed since is placed by the intersection it was named for, or not at all. `
+  + `Between ${Math.min(...lowLocated.map(([, v]) => v * 100)).toFixed(1)}% and ${Math.max(...lowLocated.map(([, v]) => v * 100)).toFixed(1)}% of a month's trips started at a station with a place. `
   + `Rates are per 1,000 residents at the 2021 Census. Station and dock counts are Bike Share's list of ${NB.listed}. Changes compare the same months a year apart and need ${fmtN(MIN_BASE)} trips in the earlier period. Map classes are sixths of the neighbourhoods with a figure.`;
 
 function render() {

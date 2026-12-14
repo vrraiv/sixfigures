@@ -173,9 +173,9 @@ function renderAlike() {
   const beside = single && order.length ? ` (${escapeHTML(fmt(single, single.values[first]))} against ${escapeHTML(fmt(single, single.values[i]))})` : "";
   // nothing to compare on: a measure or a theme with no figure here (seven neighbourhoods have no school results)
   $("alike-lede").innerHTML = !order.length ? `There ${single ? "is no figure" : "are no figures"} for ${escapeHTML(lc((single ?? THEME[S.by] ?? { label: "the themes counted" }).label))} in <b>${me}</b>, so there is nothing to compare it on. Choose another measure above.`
-    : `<b>${me}</b> is one of the city's ${k.n} ${escapeHTML(lower(k.name))}. ${basis()}, the neighbourhood most like it is <b>${nameOf(first)}</b>, with an affinity of ${show(a[first])} out of 100${beside},
-      and the least like it is <b>${nameOf(last)}</b>, at ${show(a[last])}.${S.by === "all" ? ` Two Toronto neighbourhoods taken at random average ${show(cityMean)}.` : ""}
-      The map shades every neighbourhood by its affinity with ${me}; pick one, there or in the lists, to set it beside ${me}.`;
+    : `<b>${me}</b> is one of the city's ${k.n} ${escapeHTML(lower(k.name))}. ${basis()}, the neighbourhood most like it is <b>${nameOf(first)}</b>, with an affinity of ${show(a[first])} out of 100${beside}.
+      The least like it is <b>${nameOf(last)}</b>, at ${show(a[last])}.${S.by === "all" ? ` Two Toronto neighbourhoods taken at random average ${show(cityMean)}.` : ""}
+      The map shades every neighbourhood by its affinity with ${me}. Pick one, there or in the lists, to set it beside ${me}.`;
   const fig = $("alike-map");
   fig.innerHTML = nbMap(nbhd, D.map, (j) => (j === i ? ORANGE : a[j] == null ? null : shade(a[j])),
     (j) => (j === i ? `<b>${me}</b><br>The neighbourhood picked<br>${escapeHTML(k.name)}` : `<b>${nameOf(j)}</b><br>${a[j] == null ? "No figure to compare" : `Affinity with ${me} ${basisShort()}: <b>${show(a[j])}</b>`}<br>${escapeHTML(kindOf(j).name)}`),
@@ -263,7 +263,7 @@ function renderTime() {
   const i = S.nb, v = S.vs, me = nameOf(i), them = nameOf(v), ts = histThemes();
   $("time-body").hidden = !ts.length;
   if (!ts.length) {
-    $("time-lede").textContent = `None of the themes counted has census measures that go back to ${YEARS[0]}: tick ${Object.keys(D.history.themes).map((k) => THEME[k].label).join(", ").replace(/, ([^,]*)$/, " or $1")} to see how ${nbhd[i].name} has changed.`;
+    $("time-lede").textContent = `None of the themes counted has census measures that go back to ${YEARS[0]}. Tick ${Object.keys(D.history.themes).map((k) => THEME[k].label).join(", ").replace(/, ([^,]*)$/, " or $1")} to see how ${nbhd[i].name} has changed.`;
     return;
   }
   const H = historyGaps(), at = (y, j) => (Number.isNaN(H[y][i * N + j]) ? null : 100 - H[y][i * N + j]);
@@ -292,7 +292,7 @@ function renderTime() {
   $("time-up").innerHTML = change.slice(0, 10).map((r, k) => li(r, k, BLUE)).join("");
   $("time-down").innerHTML = change.slice(-10).reverse().map((r, k) => li(r, k, ORANGE)).join("");
   $("time-note").textContent = `Each bar runs from the affinity in ${YEARS[0]} (open dot) to ${YEARS[LAST]} (filled), out of 100. Percentile ranks are relative, so growing alike means the two neighbourhoods' standings among the ${N} have converged, not that their figures have. `
-    + "The 2011 figures come from the voluntary National Household Survey, the least reliable of the four. New building is left out here (only one of its measures goes back that far), as are measures first published later and themes not counted.";
+    + "The 2011 figures come from the voluntary National Household Survey, the least reliable of the four. New building is left out here, as only one of its measures goes back that far. Also left out are measures first published later and themes not counted.";
 }
 
 // ---- kinds of neighbourhood ------------------------------------------------------------------------------
@@ -310,13 +310,13 @@ function renderKinds() {
     $("kinds-mine-list").innerHTML = shown.map(([p, c]) => `<li${c === k ? ' class="sel"' : ""}><button type="button" class="nm nx-nm" data-kind="${c}" aria-pressed="${S.kind === c}">${`<i class="nx-kind" style="background:${KIND[c]}"></i>`}${escapeHTML(D.types[c].name)}${c === k ? ' <span class="nx-n">its kind</span>' : ""}</button>
       <span class="barcell"><span class="bar-fill" style="width:${p}%;background:${KIND[c]}"></span></span><span class="vl">${p}%</span></li>`).join("");
     $("kinds-mine-note").textContent = `Each bar is the share of the ${runs} runs, on average, in which ${nbhd[i].name} shared a group with a neighbourhood of that kind. `
-      + `The bars needn't add to 100%: a run made eight groups, fewer than the kinds, so some kinds always shared one.${rest ? ` It was grouped with the other ${rest === 1 ? "kind" : `${WORDS[rest]} kinds`} under 5% of the time.` : ""}`;
+      + `The bars do not need to add to 100%: a run made eight groups, fewer than the kinds, so some kinds always shared one.${rest ? ` It was grouped with the other ${rest === 1 ? "kind" : `${WORDS[rest]} kinds`} under 5% of the time.` : ""}`;
   }
   $("kinds-mine").hidden = i == null;
   const count = (min, max = 101) => FIRM.filter((f) => f >= min && f < max).length;
   $("kinds-lede").innerHTML = `${mine}
-    The 158 neighbourhoods sort into ${WORDS[D.types.length]} kinds by what they are like on every theme but ${untyped}. The kinds are fixed until the next census is out, so new figures don't move a neighbourhood from one to another.
-    ${firm ? "" : "They are firm at the centre and soft at the edges: choose <b>How firmly</b> to see which neighbourhoods clearly belong to their kind and which could as well be another. "}Pick a kind to light it up on the map, or a neighbourhood on the map to explore it.`;
+    The 158 neighbourhoods sort into ${WORDS[D.types.length]} kinds by what they are like on every theme but ${untyped}. The kinds are fixed until the next census is out, so new figures do not move a neighbourhood from one to another.
+    ${firm ? "" : "They are firm at the centre and soft at the edges. Choose <b>How firmly</b> to see which neighbourhoods clearly belong to their kind and which could as well be another. "}Pick a kind to light it up on the map, or a neighbourhood on the map to explore it.`;
   const fig = $("kinds-map");
   fig.innerHTML = nbMap(nbhd, D.map, (j) => (firm ? firmFill(j) : KIND[D.type[j]]),
     (j) => `<b>${nameOf(j)}</b><br>${escapeHTML(kindOf(j).name)}<br>${firm ? `Grouped with its kind in <b>${FIRM[j]}%</b> of the trial runs` : `Next nearest: ${escapeHTML(lower(D.types[D.next[j]].name))}`}`,
@@ -325,7 +325,7 @@ function renderKinds() {
   $("kinds-key").hidden = $("kinds-firm-note").hidden = !firm;
   $("kinds-key").innerHTML = firm ? firmKey() : "";
   $("kinds-firm-note").textContent = `Each neighbourhood keeps its kind's colour, paler the less often the ${runs} trial runs grouped it with the others of its kind. `
-    + `${count(90)} of the 158 were with their kind in 90% of runs or more and ${count(75, 90)} in 75 to 89%; ${count(60, 75)} in 60 to 74%, and ${count(0, 60)} in fewer. The pale ones sit between kinds: pick one to see which.`;
+    + `${count(90)} of the 158 were with their kind in 90% of runs or more, ${count(75, 90)} in 75 to 89%, ${count(60, 75)} in 60 to 74% and ${count(0, 60)} in fewer. The pale ones sit between kinds. Pick one to see which.`;
   const list = (ids) => ids.map((id) => escapeHTML(lc(M[id].short))).join(", ");
   const tight = D.types.filter((t) => !t.loose).map((t) => Math.round(t.together * 100));
   const othersHold = `${Math.min(...tight)}% to ${Math.max(...tight)}%`;
@@ -349,7 +349,7 @@ function renderSpace() {
   const i = S.nb, v = i == null ? null : S.vs, byAff = i != null && S.colour === "aff", firm = S.colour === "firm", a = byAff ? row(S.by, i) : null;
   const ends = (ids) => ids.map((id) => escapeHTML(lc(M[id].short))).join(", ");
   seg($("space-colour"), [["kind", "Kind"], ["firm", "How firmly"], ...(i == null ? [] : [["aff", `Affinity with ${nameOf(i)}`]])], byAff ? "aff" : firm ? "firm" : "kind", (c) => { S.colour = c; renderSpace(); writeHash(); });
-  $("space-lede").innerHTML = `Every neighbourhood placed by what it is like, not where it is: the closer two dots, the more alike the neighbourhoods. The captions at the ends of each axis name the measures that rise most in that direction, and the faint lines cross at the average neighbourhood.
+  $("space-lede").innerHTML = `Every neighbourhood is placed by what it is like, not where it is, so the closer two dots, the more alike the neighbourhoods. The captions at the ends of each axis name the measures that rise most in that direction. The faint lines cross at the average neighbourhood.
     ${i == null ? "" : `<b>${nameOf(i)}</b> and <b>${nameOf(v)}</b> are labelled. `}Pick a dot to explore that neighbourhood.`;
   const fill = (j) => (byAff ? (j === i ? ORANGE : a[j] == null ? "#e7e7e2" : shade(a[j])) : firm ? firmFill(j) : KIND[D.type[j]]);
   const tip = (j) => `<b>${nameOf(j)}</b><br>${escapeHTML(kindOf(j).name)}${firm ? `<br>Grouped with its kind in <b>${FIRM[j]}%</b> of the trial runs` : ""}${i == null || j === i ? "" : `<br>Affinity with ${nameOf(i)} ${basisShort()}: <b>${show(aff(S.by, i, j))}</b>`}`;
@@ -366,9 +366,9 @@ function renderSpace() {
     <div class="nx-ax-x"><span>← Higher on ${ends(ax.low)}</span><span>Higher on ${ends(ax.high)} →</span></div>`;
   $("space-key").innerHTML = byAff ? `${RANGES.map((r, c) => `<li><span class="key-sq" style="background:${COLORS[c]}"></span>${r}</li>`).join("")}<li><span class="key-sq" style="background:${ORANGE}"></span>${nameOf(i)}</li>`
     : D.types.map((t, k) => `<li><span class="key-sq" style="background:${KIND[k]}"></span>${escapeHTML(t.name)}</li>`).join("") + (firm ? `<li class="key-break">Grouped with its own kind in</li>${firmKey()}` : "");
-  $("space-note").textContent = `${firm ? "The paler a dot, the less often the trial runs grouped that neighbourhood with the others of its kind: the pale ones lie where kinds meet. " : ""}`
-    + `Two directions cannot hold everything. These carry ${Math.round((ax.share + ay.share) * 100)}% of the differences between neighbourhoods on every theme but ${untyped} (${Math.round(ax.share * 100)}% left to right, ${Math.round(ay.share * 100)}% bottom to top), `
-    + `and distance in the picture tracks the gap between two neighbourhoods with a correlation of ${D.fit.toFixed(2)}. For close calls, trust the lists over the picture.`;
+  $("space-note").textContent = `${firm ? "The paler a dot, the less often the trial runs grouped that neighbourhood with the others of its kind. The pale ones lie where kinds meet. " : ""}`
+    + `Two directions cannot hold everything. These carry ${Math.round((ax.share + ay.share) * 100)}% of the differences between neighbourhoods on every theme but ${untyped} (${Math.round(ax.share * 100)}% left to right, ${Math.round(ay.share * 100)}% bottom to top). `
+    + `Distance in the picture tracks the gap between two neighbourhoods with a correlation of ${D.fit.toFixed(2)}. For close calls, trust the lists over the picture.`;
 }
 
 // ---- typical and distinctive ---------------------------------------------------------------------------
@@ -376,7 +376,7 @@ function renderTypical() {
   const order = ordered(typical), i = S.nb;
   const li = (j, k) => `<li${j === i ? ' class="sel"' : ""}><span class="rk">${k}</span><button type="button" class="nm nx-nm" data-pick="${j}" data-tip="${escapeHTML(kindOf(j).name)}">${dot(j)}${nameOf(j)}</button>
     <span class="barcell"><span class="bar-fill" style="width:${typical[j].toFixed(1)}%;background:${shade(typical[j])}"></span></span><span class="vl">${show(typical[j])}</span></li>`;
-  $("typ-lede").innerHTML = `A neighbourhood's average affinity with the other 157, ${lower(basis("all"))}: high for the neighbourhoods that are a bit like everywhere, low for the ones like nowhere else. The city-wide average is ${show(cityMean)}.
+  $("typ-lede").innerHTML = `A neighbourhood's average affinity with the other 157, ${lower(basis("all"))}, which is high for the neighbourhoods that are a bit like everywhere and low for the ones like nowhere else. The city-wide average is ${show(cityMean)}.
     ${i == null || typical[i] == null ? "" : `<b>${nameOf(i)}</b> averages ${show(typical[i])}, the ${ordinal(order.indexOf(i) + 1)} highest of ${order.length}.`} Pick a name to explore it.`;
   $("typ-top").innerHTML = order.slice(0, 10).map((j, k) => li(j, k + 1)).join("");
   $("typ-bottom").innerHTML = order.slice(-10).reverse().map((j, k) => li(j, order.length - k)).join("");
@@ -402,18 +402,18 @@ function render() {
   for (const box of $("themes").querySelectorAll("input")) box.checked = !S.off.has(box.value);
   // the checkboxes sit by the first thing they change: the picked neighbourhood's map, or else the city's typical ones
   (has ? $("alike-lede") : $("typ-lede")).after($("themes-box"));
-  $("themes-note").textContent = `Untick a theme to leave it out of the overall affinity${has ? ", which shades this map and orders the lists below" : " below"}${S.by === "all" ? "" : " (it counts when likeness is on all the themes counted)"}. `
-    + "It doesn't move a neighbourhood to another kind: the kinds and the map of likeness are fixed.";
+  $("themes-note").textContent = `Untick a theme to leave it out of the overall affinity${has ? ", which shades this map and orders the lists below" : " below"}.${S.by === "all" ? "" : " The overall affinity counts when likeness is on all the themes counted."} `
+    + "Unticking a theme does not move a neighbourhood to another kind: the kinds and the map of likeness are fixed.";
   const shown = !$("picked").hidden;
   $("picked").hidden = !has;
   $("about").innerHTML = `${has ? `<a href="${nbPage(nbhd[S.nb].name)}"><b>${poss(S.nb)} page</b></a> has all its figures in one place. ` : "<b>Choose a neighbourhood</b> above, or on the map of kinds below, to see which others are most and least like it. "}
-    Each of ${D.measures.length} measures becomes a percentile rank among the ${N} neighbourhoods. Two neighbourhoods' gap on a theme is the average difference in their ranks on its measures,
-    and their <b>affinity</b> is 100 less the average gap over the themes counted: 100 would be the same standing on everything, and two neighbourhoods taken at random average about ${show(cityMean)}.`;
+    Each of ${D.measures.length} measures becomes a percentile rank among the ${N} neighbourhoods. Two neighbourhoods' gap on a theme is the average difference in their ranks on its measures.
+    Their <b>affinity</b> is 100 less the average gap over the themes counted. An affinity of 100 would be the same standing on everything, while two neighbourhoods taken at random average about ${show(cityMean)}.`;
   // the kinds in plain words, for a reader who has just arrived: the method is under How it works
   const eg = D.types.filter((t) => !t.loose).slice(1, 4).map((t) => escapeHTML(lower(t.name)));
   $("about-kinds").innerHTML = `The neighbourhoods also fall into ${WORDS[D.types.length]} <a href="#kinds"><b>kinds</b></a>, such as ${eg.slice(0, -1).join(", ")} or ${eg.at(-1)}. `
-    + `They come from the figures, not from anyone's map of the city: the neighbourhoods were sorted into groups ${D.typing.reruns} times, each time with a different piece of the data held back, and the ones that kept landing together make a kind. `
-    + "The kinds are then left alone until the next census is out, so a neighbourhood's kind doesn't shift every time a figure is updated.";
+    + `They come from the figures, not from anyone's map of the city. The neighbourhoods were sorted into groups ${D.typing.reruns} times, each time with a different piece of the data held back; the ones that kept landing together make a kind. `
+    + "The kinds are then left alone until the next census is out, so a neighbourhood's kind does not shift every time a figure is updated.";
   if (has) { renderAlike(); renderThemes(); renderSide(); renderTime(); }
   renderKinds();
   renderSpace();
@@ -466,17 +466,17 @@ const held = D.types.map((t) => `${escapeHTML(lower(t.name))} ${Math.round(t.tog
 const paras = (list) => list.map((t) => `<p>${t}</p>`).join("");
 $("method-note").innerHTML = paras([
   `Built ${D.built}. ${D.measures.length} measures in ${D.themes.length} themes, each at its latest period, from the Data Explorer's figures.`,
-  "Percentile ranks are among the 158 neighbourhoods, ties sharing the middle. A theme's gap is averaged over the measures both neighbourhoods have a figure for (a few have no school results), and the overall gap over the themes counted, so a theme with many measures counts no more than one with few.",
+  "Percentile ranks are among the 158 neighbourhoods, ties sharing the middle. A theme's gap is averaged over the measures both neighbourhoods have a figure for; a few neighbourhoods have no school results. The overall gap is averaged over the themes counted, so a theme with many measures counts no more than one with few.",
 ]);
 $("kinds-method").innerHTML = paras([
   "The neighbourhoods are a continuum, not separate groups, so one clustering of them changes with the figures it is given. "
-  + `The kinds are therefore made from ${D.typing.reruns} runs of the same clustering (Ward's hierarchical method on the percentile ranks, every theme but ${untyped} weighted equally, a missing figure at the median, eight groups), `
-  + "each with something left out: one measure in turn, one theme in turn, or the latest period of one source or of all (the census at 2016 for 2021).",
-  `Two neighbourhoods' agreement is the share of runs that put them in the same group, and the kinds are average-linkage clusters of that agreement, cut at ${D.types.length}: the most that leaves no kind under four neighbourhoods. `
-  + `How often two members of a kind shared a group, over the runs: ${held}. `
+  + `The kinds are therefore made from ${D.typing.reruns} runs of the same clustering, each with something left out: one measure in turn, one theme in turn, or the latest period of one source or of all (the census at 2016 for 2021). `
+  + `Each run applies Ward's hierarchical method to the percentile ranks, with every theme but ${untyped} weighted equally and a missing figure set at the median, and makes eight groups.`,
+  `Two neighbourhoods' agreement is the share of runs that put them in the same group. The kinds are average-linkage clusters of that agreement, cut at ${D.types.length}, which is the most that leaves no kind under four neighbourhoods. `
+  + `For each kind, the share of runs in which two of its members shared a group was as follows: ${held}. `
   + "How firmly one neighbourhood belongs to its kind is the same measure for it alone: the share of runs, on average, in which it shared a group with each other member.",
-  `The kinds were fixed on ${D.typing.cut} and will be made again once ${escapeHTML(D.typing.recut_after.replace(/ \(.*\)$/, ""))}; until then new figures change what a kind is like (the measures it is higher and lower on, the neighbourhood nearest its centre) and each neighbourhood's next nearest kind, not which neighbourhoods are in a kind or what it is called.`,
-  `Voting is left out because a kind of place shouldn't be defined by how it votes${D.themes.some((t) => t.key === "transport" && !t.typed) ? "; Getting around because the kinds were fixed before that theme was added, and it will count when they are made again" : ""}. On the current figures the kinds' silhouette is ${D.typing.silhouette.toFixed(2)}, where 1 would be cleanly separate groups and 0 none at all.`,
+  `The kinds were fixed on ${D.typing.cut} and will be made again once ${escapeHTML(D.typing.recut_after.replace(/ \(.*\)$/, ""))}. Until then, new figures change each neighbourhood's next nearest kind and what a kind is like – the measures it is higher and lower on and the neighbourhood nearest its centre – but not which neighbourhoods are in a kind or what it is called.`,
+  `Voting is left out because a kind of place should not be defined by how it votes${D.themes.some((t) => t.key === "transport" && !t.typed) ? ". Getting around is left out because the kinds were fixed before that theme was added; it will count when they are made again" : ""}. On the current figures the kinds' silhouette is ${D.typing.silhouette.toFixed(2)}, where 1 would be cleanly separate groups and 0 none at all.`,
 ]);
 
 initTip();

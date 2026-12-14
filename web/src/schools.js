@@ -157,8 +157,8 @@ function renderCards() {
     </button>`;
   }).join("");
   const n = sv("score", last).filter((v) => v != null).length;
-  $("glance-lede").innerHTML = `The share of students at the provincial standard (level 3 or 4) in each Grade 3 and 6 test, over the City's English public and Catholic elementary schools, weighted by enrolment. `
-    + `${n} schools have all six results in ${last}. No tests were written in 2020 or 2021; * marks ${[...PRELIM].join(", ")}, the Ministry's preliminary results. Tap a card to see its schools and neighbourhoods below.`;
+  $("glance-lede").innerHTML = `The share of students at the provincial standard, that is, level 3 or 4, in each Grade 3 and 6 test, over the City's English public and Catholic elementary schools, weighted by enrolment. `
+    + `${n} schools have all six results in ${last}. No tests were written in 2020 or 2021. An asterisk (*) marks ${[...PRELIM].join(", ")}, the Ministry's preliminary results. Tap a card to see its schools and neighbourhoods below.`;
 }
 $("cards").addEventListener("click", (e) => {
   const c = e.target.closest(".card");
@@ -204,10 +204,10 @@ function renderTrend() {
   $("trend").setAttribute("aria-label", `${NAMES[m]} by test year: ${stats.map((s) => `${s.y} ${fmt(s.city)}`).join(", ")}`);
   $("trend-key").innerHTML = series.map(([, col, name]) => `<li><span class="key-dot" style="background:${col}"></span>${name}</li>`).join("")
     + `<li><span class="key-sq" style="background:#e6eef8"></span>Middle 80% of schools (10th to 90th percentile)</li><li><span class="key-dot hollow"></span>Preliminary</li>`;
-  $("trend-lede").innerHTML = `${escapeHTML(LONG[m])}, by test year: the City and the two school boards' schools (each weighted by enrolment), and the spread of the schools.`;
+  $("trend-lede").innerHTML = `${escapeHTML(LONG[m])}, by test year. The lines show the City and the two school boards' schools, each weighted by enrolment, while the band shows the spread of the schools.`;
   const head = `<tr><th>Test year</th><th>Schools</th><th>Enrolment</th><th>Public</th><th>Catholic</th><th>City</th><th>10th pct.</th><th>Median</th><th>90th pct.</th></tr>`;
   const rows = stats.map((s) => `<tr${s.y === state.y ? ' class="sel"' : ""}><th>${yLabel(s.y)}</th><td>${s.n}</td><td>${fmtCount(s.enrol)}</td><td>${fmt(s.Public)}</td><td>${fmt(s.Catholic)}</td><td><b>${fmt(s.city)}</b></td><td>${fmt(s.p10)}</td><td>${fmt(s.p50)}</td><td>${fmt(s.p90)}</td></tr>`).join("");
-  $("trend-table").innerHTML = `<caption>Schools with ${m === "score" ? "all six results" : "the result"}; their enrolment; percentiles across schools.</caption><thead>${head}</thead><tbody>${rows}</tbody>`;
+  $("trend-table").innerHTML = `<caption>The Schools column counts the schools with ${m === "score" ? "all six results" : "the result"} and the Enrolment column gives their enrolment. The percentiles are across schools.</caption><thead>${head}</thead><tbody>${rows}</tbody>`;
 }
 
 // ---- 3. the map ------------------------------------------------------------------------------
@@ -249,9 +249,9 @@ function renderMap() {
   const edges = [null, ...b, null];
   $("map-key").innerHTML = COLORS.map((c, k) => `<li><span class="key-sq" style="background:${c}"></span>${edges[k] == null ? `under ${edges[k + 1]}%` : edges[k + 1] == null ? `${edges[k]}% or more` : `${edges[k]}–${edges[k + 1]}%`}</li>`).join("")
     + (state.method === "inside" ? `<li><span class="key-sq hatch"></span>No school inside with a result</li>` : "");
-  $("map-lede").innerHTML = `${escapeHTML(LONG[m])}, ${y}${PRELIM.has(y) ? " (preliminary)" : ""}, by neighbourhood: ${state.method === "nearest"
-    ? "for each dissemination area, its nearest public and nearest Catholic school with the result, weighted by the boards' shares of enrolment; the areas averaged by their children aged 0–14"
-    : "the schools located in the neighbourhood, weighted by enrolment"}. The classes are the same in every year.${state.showSchools ? " Dots are the schools, on the same classes." : ""}`;
+  $("map-lede").innerHTML = `${escapeHTML(LONG[m])}, ${y}${PRELIM.has(y) ? " (preliminary)" : ""}, by neighbourhood. ${state.method === "nearest"
+    ? "Each dissemination area takes its nearest public and nearest Catholic school with the result, weighted by the boards' shares of enrolment, and the areas are then averaged by their children aged 0–14"
+    : "Each neighbourhood's figure comes from the schools located in it, weighted by enrolment"}. The classes are the same in every year.${state.showSchools ? " The dots are the schools, shaded on the same classes." : ""}`;
   markPick();
 }
 $("map-schools").checked = state.showSchools;
@@ -288,7 +288,7 @@ function renderRanks() {
   $("rank-bottom").innerHTML = r.order.slice(-10).reverse().map((i) => rankRow(m, y, i, r, prev, vs)).join("");
   const missing = nbhd.length - r.order.length;
   $("rank-lede").innerHTML = `${escapeHTML(LONG[m])}, ${y}${PRELIM.has(y) ? " (preliminary)" : ""}, ${METHODS[state.method].toLowerCase()}, ${r.order.length} neighbourhoods${missing ? ` (${missing} without a figure)` : ""}. `
-    + `Bars run from 0 to 100%; the tick marks the City (${fmt(city(m, y))}).${prev ? ` Arrows: places gained or lost since ${prev.y}.` : ""} Pick a name to find it on the map.`;
+    + `Bars run from 0 to 100%, with a tick at the City's figure of ${fmt(city(m, y))}.${prev ? ` The arrows show places gained or lost since ${prev.y}.` : ""} Pick a name to find it on the map.`;
 }
 
 // ---- 5. how the results spread out ---------------------------------------------------------------
@@ -322,8 +322,8 @@ function renderSpread() {
       <span class="sp-stat">${fmtShort(r.p50)}</span>
     </div>`;
   }).join("") + `<div class="sp-axis"><span class="sp-year"></span><div class="sp-ticks">${Array.from({ length: (hi - lo) / 10 + 1 }, (_, k) => lo + k * 10).map((v) => `<span style="left:${x(v)}%">${v}%</span>`).join("")}</div><span class="sp-stat">median</span></div>`;
-  $("spread-lede").innerHTML = `${escapeHTML(LONG[m])}${unit === "nbhd" ? `, ${METHODS[state.method].toLowerCase()}` : ""}. Each dot is ${unit === "schools" ? "a school" : "a neighbourhood"}; the bar spans the middle 80% (10th to 90th percentile) and the dark tick marks the median. `
-    + `Below, the ${state.y} figures in 5-point bins.`;
+  $("spread-lede").innerHTML = `${escapeHTML(LONG[m])}${unit === "nbhd" ? `, ${METHODS[state.method].toLowerCase()}` : ""}. Each dot is ${unit === "schools" ? "a school" : "a neighbourhood"}; the bar spans the middle 80%, from the 10th to the 90th percentile, and the dark tick marks the median. `
+    + `The chart below shows the ${state.y} figures in 5-point bins.`;
   renderHist(rows.find((r) => r.y === state.y), unit, names);
 }
 // Bins of 5 points; for schools, stacked by board.
@@ -373,7 +373,7 @@ function renderStability() {
   const m = state.m;
   $("stab-schools").innerHTML = rMatrix((y) => sv(m, y), "Schools");
   $("stab-nbhd").innerHTML = rMatrix((y) => nv(m, y), `Neighbourhoods (${METHODS[state.method].toLowerCase()})`);
-  $("stab-lede").innerHTML = `How closely each test year's ${NAMES[m].toLowerCase()} follows another's: the correlation (Pearson r) across the schools, and across the neighbourhoods (${METHODS[state.method].toLowerCase()}), with figures in both years. 1 means the same order and spacing.`;
+  $("stab-lede").innerHTML = `How closely each test year's ${NAMES[m].toLowerCase()} follows another's. The figure is the correlation, Pearson's r, across the schools and across the neighbourhoods (${METHODS[state.method].toLowerCase()}) with figures in both years. A correlation of 1 means the same order and spacing.`;
   // consecutive test years
   const pairs = YEARS.slice(1).map((b, k) => [YEARS[k], b]);
   const rows = pairs.map(([a, b]) => {
@@ -389,7 +389,7 @@ function renderStability() {
   }).join("");
   $("moves").innerHTML = `<thead><tr><th rowspan="2">Test years</th><th colspan="7">Schools</th><th>Neighbourhoods</th></tr>
     <tr><th>Schools</th><th>r</th><th>Mean change</th><th>SD of change</th><th>SD, smallest third</th><th>SD, middle third</th><th>SD, largest third</th><th>SD of change</th></tr></thead><tbody>${rows}</tbody>`;
-  $("moves-lede").innerHTML = `The change in each school's ${NAMES[m].toLowerCase()} between consecutive test years, and its standard deviation (SD, in percentage points): for all schools with figures in both years, by thirds of their enrolment in the later year, and for the neighbourhoods (${METHODS[state.method].toLowerCase()}). Across schools, the ${state.y} figures have an SD of ${sd(sorted(sv(m, state.y))).toFixed(1)}.`;
+  $("moves-lede").innerHTML = `The change in each school's ${NAMES[m].toLowerCase()} between consecutive test years, and its standard deviation (SD) in percentage points. The table gives the SD for all schools with figures in both years, by thirds of their enrolment in the later year, and for the neighbourhoods (${METHODS[state.method].toLowerCase()}). Across schools, the ${state.y} figures have an SD of ${sd(sorted(sv(m, state.y))).toFixed(1)}.`;
   // the two neighbourhood methods
   const mrows = YEARS.map((y) => {
     const a = nv(m, y, "nearest"), b = nv(m, y, "inside");
@@ -398,7 +398,7 @@ function renderStability() {
     return `<tr${y === state.y ? ' class="sel"' : ""}><th>${yLabel(y)}</th><td>${idx.length}</td><td>${sch.filter((n) => n >= 2).length}</td><td>${fmtR(pearson(a, b).r)}</td><td>${mean(idx.map((i) => Math.abs(a[i] - b[i]))).toFixed(1)}</td></tr>`;
   }).join("");
   $("methods").innerHTML = `<thead><tr><th>Test year</th><th>Neighbourhoods with schools inside</th><th>With two or more</th><th>r</th><th>Mean difference (pp)</th></tr></thead><tbody>${mrows}</tbody>`;
-  $("methods-lede").innerHTML = `The neighbourhoods' ${NAMES[m].toLowerCase()} two ways: from the nearest schools (every neighbourhood) and from the schools inside (where any has the result). r and the mean absolute difference are over the neighbourhoods with both.`;
+  $("methods-lede").innerHTML = `The neighbourhoods' ${NAMES[m].toLowerCase()} two ways: from the nearest schools, which gives every neighbourhood a figure, and from the schools inside, which gives one only where a school inside has the result. Pearson's r and the mean absolute difference are over the neighbourhoods with both.`;
 }
 
 // ---- 7. biggest changes -------------------------------------------------------------------------------
@@ -441,8 +441,8 @@ function renderChanges() {
   };
   $("change-up").innerHTML = up.map((r) => row(r, true)).join("") || `<li class="none">None rose.</li>`;
   $("change-down").innerHTML = down.map((r) => row(r, false)).join("") || `<li class="none">None fell.</li>`;
-  $("change-lede").innerHTML = `${escapeHTML(LONG[m])}: the mean of ${pa.join(" and ")} to the mean of ${pb.join(" and ")}, for the ${unit === "schools" ? "schools with figures in all four years" : `neighbourhoods (${METHODS[state.method].toLowerCase()})`}. `
-    + `Each row runs from the earlier figure (open dot) to the later one. The City changed by ${fmtD(cityD)}.`;
+  $("change-lede").innerHTML = `${escapeHTML(LONG[m])}, from the mean of ${pa.join(" and ")} to the mean of ${pb.join(" and ")}, for the ${unit === "schools" ? "schools with figures in all four years" : `neighbourhoods (${METHODS[state.method].toLowerCase()})`}. `
+    + `Each row runs from the earlier figure, the open dot, to the later one. The City changed by ${fmtD(cityD)}.`;
   // all of them, sorted
   const W = 800, H = 140, pad = 4, all = [...rows].reverse();
   const dlo = Math.min(0, ...all.map((r) => r.d)), dhi = Math.max(0, ...all.map((r) => r.d));
@@ -455,7 +455,7 @@ function renderChanges() {
   $("strip").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeHTML(`Change in each of ${rows.length}, sorted from the biggest fall to the biggest rise`)}">
     <line x1="0" x2="${W}" y1="${yy(0)}" y2="${yy(0)}" stroke="#c9c9c3" vector-effect="non-scaling-stroke"/>${bars}
     <line x1="0" x2="${W}" y1="${yy(cityD)}" y2="${yy(cityD)}" stroke="${INK}" vector-effect="non-scaling-stroke"/></svg>`;
-  $("strip-caption").innerHTML = `All ${rows.length} ${unit === "schools" ? "schools" : "neighbourhoods"}, from the biggest fall to the biggest rise: ${rows.filter((r) => r.d > 0).length} rose, ${rows.filter((r) => r.d < 0).length} fell. The dark line marks the City's change.`;
+  $("strip-caption").innerHTML = `All ${rows.length} ${unit === "schools" ? "schools" : "neighbourhoods"}, from the biggest fall to the biggest rise, of which ${rows.filter((r) => r.d > 0).length} rose and ${rows.filter((r) => r.d < 0).length} fell. The dark line marks the City's change.`;
 }
 
 // ---- 8. what goes with what ------------------------------------------------------------------------------
@@ -470,8 +470,8 @@ function renderCorr() {
       if (!v) return `<td class="none">—</td>`;
       return `<td class="pickable${`s:${k}` === state.sx && y === state.y ? " pick" : ""}" data-x="s:${k}" data-y="${y}" style="${cellStyle(rColor(v.r))}" data-tip="${escapeHTML(`${NAMES[m]} and ${label(k).toLowerCase()}, ${y}: <b>${fmtR(v.r)}</b> across ${v.n} schools`)}">${fmtR(v.r)}</td>`;
     }).join("")}</tr>`).join("") + "</tbody>";
-  $("corr-lede").innerHTML = `The correlation (Pearson r) across schools between each school's ${NAMES[m].toLowerCase()} and the Ministry's figures on its students, in each test year's file. Choose a cell to see its schools below.`;
-  $("corr-note").innerHTML = `The low-income and parents-without-a-degree shares are Statistics Canada census figures for the areas where students live, not counts of students; their distribution changes from the 2022-23 file (test year 2023) on. The other shares are reported by the schools.`;
+  $("corr-lede").innerHTML = `The correlation, Pearson's r, across schools between each school's ${NAMES[m].toLowerCase()} and the Ministry's figures on its students, in each test year's file. Choose a cell to see its schools below.`;
+  $("corr-note").innerHTML = `The low-income and parents-without-a-degree shares are Statistics Canada census figures for the areas where students live, not counts of students. Their distribution changes from the 2022-23 file (test year 2023) on. The other shares are reported by the schools.`;
   // neighbourhoods against the 2021 Census
   const y = state.y, v = nv(m, y);
   const rs = censusMeasures.map((c) => ({ c, v: pearson(v, census.measures[c].values["2021"]) })).filter((r) => r.v).sort((a, b) => b.v.r - a.v.r);
@@ -564,7 +564,7 @@ function renderList() {
     + YEARS.map((y) => `<td class="${y === state.y ? "sel" : ""}">${r[y] == null ? "—" : r[y].toFixed(1)}</td>`).join("")
     + `<td>${r.change == null ? "—" : fmtD(r.change)}</td></tr>`).join("");
   $("list").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
-  $("list-lede").innerHTML = `${escapeHTML(LONG[m])} (percent), every school with a figure in some test year: ${f ? `${rows.length} of ${total} match` : `${total} schools`}. Enrolment is ${state.y}'s; the change is from the mean of ${pa.join(" and ")} to the mean of ${pb.join(" and ")}. Sort by any column.`;
+  $("list-lede").innerHTML = `${escapeHTML(LONG[m])}, in percent, for every school with a figure in some test year: ${f ? `${rows.length} of ${total} match` : `${total} schools`}. Enrolment is for ${state.y}. The change is from the mean of ${pa.join(" and ")} to the mean of ${pb.join(" and ")}. Sort by any column.`;
 }
 $("list").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]");
@@ -578,8 +578,8 @@ $("list-filter").addEventListener("input", (e) => {
   renderList();
 });
 
-$("method-note").textContent = "The City's figures and the boards' are each result's mean over the schools reporting it, weighted by enrolment; the score is the mean of the six. "
-  + "A school's score needs all six results. Neighbourhood figures come from pipeline/schools.py: from the nearest schools (each dissemination area's nearest public and Catholic school with each result, weighted by the boards' shares of enrolment, the areas weighted by children aged 0–14) or from the schools inside. "
+$("method-note").textContent = "The City's figures and the boards' are each result's mean over the schools reporting it, weighted by enrolment. The score is the mean of the six; "
+  + "a school's score needs all six results. Neighbourhood figures come from pipeline/schools.py, either from the nearest schools or from the schools inside. The nearest-schools figure takes each dissemination area's nearest public and Catholic school with each result, weighted by the boards' shares of enrolment, and weights the areas by their children aged 0–14. "
   + "Correlations are Pearson's r. Changes compare the means of two test years.";
 
 function render() {

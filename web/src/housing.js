@@ -183,7 +183,7 @@ function renderCards() {
     card("Vacancy rate, purpose-built", R.year, R.vacancy, fmtPct1, ppChange(R.vacancy[vk - 1], R.vacancy[vk])),
     card("Rental units approved for demolition", D.demolitions.city.year, D.demolitions.city.lost_total, fmtN),
   ].join("");
-  $("glance-lede").innerHTML = `The City of Toronto in ${LAST}, the last complete year in every source. Permits and applications are the City's (permits by year issued, applications by year submitted); starts, completions, rents and vacancy are CMHC's (rents from the Rental Market Survey of purpose-built rental, each October).`;
+  $("glance-lede").innerHTML = `The City of Toronto in ${LAST}, the last complete year in every source. Permits and applications are the City's, with permits counted by the year issued and applications by the year submitted. Starts, completions, rents and vacancy are CMHC's, with the rents from its Rental Market Survey of purpose-built rental, as of each October.`;
 }
 
 // ---- 2. year by year ----------------------------------------------------------------------
@@ -203,12 +203,12 @@ function renderYears() {
       bars: [{ name: "Ground-related created", color: DARK, values: P.created_ground }, { name: "Other created", color: LIGHT, values: P.created_other },
         { name: "Lost", color: FALL, values: P.lost, neg: true }],
     }) + key([["Created: ground-related (houses, semis, rows)", DARK], ["Created: other (mostly apartments)", LIGHT], ["Lost", FALL]]),
-    `The City's permits placed in a neighbourhood (89–100% of units a year). ${P.year.at(-1)}: to ${D.retrieved.permits}, shown lighter.`),
+    `The City's permits placed in a neighbourhood, which account for 89–100% of units a year. The figure for ${P.year.at(-1)} runs to ${D.retrieved.permits} and is shown lighter.`),
     panel("CMHC starts and completions, 12 months to each month", chart({
       labels: mo.month, fmt: fmtK, zero: false,
       lines: [{ name: "Starts", color: MID, values: roll(mo.starts) }, { name: "Completions", color: ORANGE, values: roll(mo.completions) }],
     }) + key([["Starts", MID, "line"], ["Completions", ORANGE, "line"]]),
-    `Monthly from ${mo.month[0]} to ${mo.month.at(-1)}; each point sums the 12 months to it.`),
+    `Monthly from ${mo.month[0]} to ${mo.month.at(-1)}, with each point summing the 12 months to it.`),
     panel("Units under construction (CMHC)", chart({
       labels: mo.month, fmt: fmtK, zero: false, lines: [{ name: "Under construction", color: DARK, values: mo.uc }],
     }), `At the end of each month, ${mo.month[0]} to ${mo.month.at(-1)}.`),
@@ -217,11 +217,11 @@ function renderYears() {
       bars: [{ name: "Units, once a project", color: LIGHT, values: dYears.map((y) => sum(dev.units[y])) }],
       lines: ["OZ", "SA", "CD"].map((t, k) => ({ name: dev.types[t], color: [DARK, ORANGE, "#6b6b66"][k], values: dYears.map((y) => dev.city[t][y]) })),
     }) + key([["Once a project", LIGHT], ["Rezoning", DARK, "line"], ["Site plan", ORANGE, "line"], ["Condominium", "#6b6b66", "line"]]),
-    `Bars count each project's units once, in its first application's year; lines count each type's applications without resubmissions (a project appears in several). ${dev.years.at(-1)} is to date.`),
+    `Bars count each project's units once, in the year of its first application. Lines count each type's applications without resubmissions; a project appears in several. ${dev.years.at(-1)} is to date.`),
     panel("Purpose-built rent (CMHC Rental Market Survey)", chart({
       labels: R.year.map(String), fmt: (v) => `$${fmtK(v)}`, zero: false,
       lines: [{ name: "Average rent", color: DARK, values: R.avg_rent }, { name: "Median rent", color: MID, values: R.median_rent, dash: true }],
-    }) + key([["Average", DARK, "line"], ["Median", MID, "line"]]), "Each October, all bedroom types, as published (not adjusted for inflation)."),
+    }) + key([["Average", DARK, "line"], ["Median", MID, "line"]]), "Each October, all bedroom types, as published and not adjusted for inflation."),
     panel("Vacancy rate and same-sample rent change (CMHC)", chart({
       labels: R.year.map(String), fmt: (v) => `${+v.toFixed(1)}%`,
       lines: [{ name: "Vacancy rate", color: DARK, values: R.vacancy }, { name: "Same-sample rent change", color: ORANGE, values: R.rent_change }],
@@ -239,11 +239,11 @@ function renderYears() {
       bars: [{ name: "Private", color: LIGHT, values: ap.units_private }, { name: "Social housing", color: MID, values: ap.units_social },
         { name: "TCHC", color: DARK, values: ap.units_tchc }],
     }) + key([["Private", LIGHT], ["Social housing", MID], ["TCHC", DARK]]),
-    "Buildings of 3+ storeys and 10+ units in the City's registry (from 2017); buildings gone before then aren't in it."),
+    "Buildings of 3+ storeys and 10+ units in the City's registry, which starts in 2017, so buildings gone before then are not in it."),
     panel("Affordable rental pipeline, by stage", `<ol class="af-list">${af.stages.map((s, k) => {
       const v = af.city.affordable[k], max = Math.max(...af.city.affordable);
       return `<li data-tip="${escapeHTML(`${s}<br>${fmtN(af.city.projects[k])} projects · <b>${fmtN(v)}</b> affordable homes · ${fmtN(af.city.rgi[k])} rent-geared-to-income`)}"><span class="cl-name">${escapeHTML(s)}</span><span class="af-bar"><span style="width:${(v / max) * 100}%"></span></span><span class="cl-val">${fmtN(v)}</span></li>`;
-    }).join("")}</ol>`, "Affordable homes approved since 2020, by the project's status today (a snapshot: the file has no dates)."),
+    }).join("")}</ol>`, "Affordable homes approved since 2020, by the project's status today. The file is a snapshot with no dates."),
   ].join("");
   $("panels").innerHTML = html;
 }
@@ -296,7 +296,7 @@ function renderRanks() {
   if (M[state.m].zone) {
     $("rank-body").hidden = true;
     $("conc").innerHTML = "";
-    $("rank-lede").innerHTML = `CMHC's rents and vacancy are figures for its 17 zones, which many neighbourhoods share: see the zones in the table below.`;
+    $("rank-lede").innerHTML = `CMHC's rents and vacancy are figures for its 17 zones, which many neighbourhoods share. The zones are in the table below.`;
     return;
   }
   $("rank-body").hidden = false;
@@ -327,13 +327,13 @@ function renderRanks() {
   const at = (k) => (k <= 0 ? 0 : cum[Math.min(k, cum.length) - 1]);
   const pts = [[0, 0], ...cum.map((v, k) => [(k + 1) / N, v])];
   conc.innerHTML = `<h3 class="sub-h">How concentrated</h3>
-    <p class="ins-lede">The share of the City's ${fmtN(tot)} ${escapeHTML(lc(M[state.m].label))} (${periodLabel() || "today"}) in the neighbourhoods with the most, counted in units (not per household): the top 5 hold <b>${Math.round(at(5) * 100)}%</b>, the top 10 <b>${Math.round(at(10) * 100)}%</b>, the top 16 (a tenth) <b>${Math.round(at(16) * 100)}%</b>; ${N - s.length} neighbourhoods have none.</p>
+    <p class="ins-lede">The share of the City's ${fmtN(tot)} ${escapeHTML(lc(M[state.m].label))} (${periodLabel() || "today"}) in the neighbourhoods with the most, counted in units rather than per household. The top 5 hold <b>${Math.round(at(5) * 100)}%</b>, the top 10 <b>${Math.round(at(10) * 100)}%</b> and the top 16 (a tenth) <b>${Math.round(at(16) * 100)}%</b>. In all, ${N - s.length} neighbourhoods have none.</p>
     <div class="ch-box conc-box"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <line x1="0" y1="100" x2="100" y2="0" stroke="#c9c9c3" vector-effect="non-scaling-stroke" stroke-dasharray="4 3"/>
       <polyline points="${pts.map(([x, y]) => `${(x * 100).toFixed(2)},${(100 - y * 100).toFixed(2)}`).join(" ")}" fill="none" stroke="${DARK}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
       ${[0.25, 0.5, 0.75, 1].map((f) => `<span class="sc-ytick" style="bottom:${f * 100}%">${f * 100}%</span>`).join("")}</div>
     <div class="ch-xticks">${[0, 40, 80, 120, 158].map((k) => `<span style="left:${(k / N) * 100}%">${k}</span>`).join("")}</div>
-    <p class="tbl-note">Across: neighbourhoods, from the one with the most. Up: their cumulative share of the City's total. The dashed line is an even spread.</p>`;
+    <p class="tbl-note">The neighbourhoods run across, from the one with the most, and their cumulative share of the City's total runs up. The dashed line is an even spread.</p>`;
 }
 
 // ---- 5. permits and the census ------------------------------------------------------------------------
@@ -367,8 +367,8 @@ function renderCensusCheck() {
       ${q.map((f) => `<span class="sc-ytick" style="bottom:${f * 100}%">${fmtK(ya + f * (yb - ya))}</span>`).join("")}${dots}</div>
     <div class="sc-xticks">${q.map((f) => `<span style="left:${f * 100}%">${fmtK(xa + f * (xb - xa))}</span>`).join("")}</div>
     <div class="sc-x">Net units on building permits issued ${p.yrs[0]}–${p.yrs.at(-1)}</div>`;
-  $("cc-lede").innerHTML = `Each neighbourhood's net units on permits issued over a census interval (moved later by the lag: censuses are in May, and buildings take time) against its change in households. `
-    + `${a}–${b}, ${lag ? `${lag}-year lag` : "no lag"}: ${fmtN(sum(xs))} net units against ${fmtN(sum(ys))} more households; Pearson r <b>${fmtR(p.r.r)}</b>, Spearman <b>${fmtR(p.rho.r)}</b>. The dashed line is one household per unit.`;
+  $("cc-lede").innerHTML = `Each neighbourhood's net units on permits issued over a census interval, moved later by the lag, against its change in households. The lag allows for the census being taken in May and for the time buildings take. `
+    + `For ${a}–${b} with ${lag ? `a ${lag}-year lag` : "no lag"}, the ${fmtN(sum(xs))} net units compare with ${fmtN(sum(ys))} more households. Pearson's r is <b>${fmtR(p.r.r)}</b> and the Spearman correlation <b>${fmtR(p.rho.r)}</b>. The dashed line is one household per unit.`;
 }
 
 // ---- 6. rents and vacancy by CMHC zone -------------------------------------------------------------------
@@ -391,7 +391,7 @@ function renderZones() {
     return `<td><b>${v == null ? "—" : f(v)}</b></td>`;
   }).join("")}</tr>`;
   $("zones").innerHTML = `<thead><tr><th>CMHC zone</th>${years.map((y) => `<th>${y}</th>`).join("")}</tr></thead><tbody>${rows}${cityRow}</tbody>`;
-  $("zones-lede").innerHTML = `${k === "avg_rent" ? "Average rent (dollars a month)" : "Vacancy rate (percent)"} in purpose-built rental, by CMHC's zones in the City, each October. Shading: sixths of all the cells; a dash is a figure CMHC suppressed.`;
+  $("zones-lede").innerHTML = `${k === "avg_rent" ? "Average rent (dollars a month)" : "Vacancy rate (percent)"} in purpose-built rental, by CMHC's zones in the City, each October. The shading is in sixths of all the cells; a dash is a figure CMHC suppressed.`;
 }
 
 // ---- 7. what goes with what ----------------------------------------------------------------------------------
@@ -399,7 +399,7 @@ function renderCorr() {
   const m = state.m, { vs, base } = values();
   if (M[m].zone) {
     $("corr-body").hidden = true;
-    $("corr-lede").innerHTML = `CMHC's figures are for 17 zones, not 158 neighbourhoods, so they aren't correlated here.`;
+    $("corr-lede").innerHTML = `CMHC's figures are for 17 zones, not 158 neighbourhoods, so they are not correlated here.`;
     return;
   }
   $("corr-body").hidden = false;
@@ -412,7 +412,7 @@ function renderCorr() {
       <span class="cl-bar"><span class="cl-zero"></span><span class="cl-fill" style="${r >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;background:${rColor(r)}"></span></span>
       <span class="cl-val">${fmtR(r)}</span></button></li>`;
   }).join("");
-  $("corr-lede").innerHTML = `How closely ${lc(describe(base))} follows each 2021 Census measure across the neighbourhoods (Spearman rank correlation, as on the Census Insights page: 1, the same order; −1, the reverse). Choose one to see its neighbourhoods.`;
+  $("corr-lede").innerHTML = `How closely ${lc(describe(base))} follows each 2021 Census measure across the neighbourhoods. The measure is Spearman's rank correlation, as on the Census Insights page, on which 1 means the same order and −1 the reverse. Choose one to see its neighbourhoods.`;
   // the scatter
   const c = state.sx, xs = census.measures[c].values["2021"];
   const idx = nbhd.map((_, i) => i).filter((i) => xs[i] != null && vs[i] != null);
@@ -430,7 +430,7 @@ function renderCorr() {
     <div class="sc-xticks">${q.map((f) => `<span style="left:${f * 100}%">${fx(xa + f * (xb - xa))}${f === 1 && xb < sx.at(-1) ? "+" : ""}</span>`).join("")}</div>
     <div class="sc-x">${defined(c, escapeHTML(CENSUS[c].long))}, 2021 Census</div>`;
   const r = spearman(vs, xs);
-  $("scatter-caption").innerHTML = `Spearman <b>${fmtR(r?.r)}</b> across ${idx.length} neighbourhoods. Each dot is a neighbourhood; the axes end at the 99th and 98th percentiles.`
+  $("scatter-caption").innerHTML = `Spearman <b>${fmtR(r?.r)}</b> across ${idx.length} neighbourhoods. Each dot is a neighbourhood. The axes end at the 99th and 98th percentiles.`
     + defNote([c]);
 }
 $("census-list").addEventListener("click", (e) => {
@@ -474,16 +474,16 @@ function renderMultiplex() {
   const marks = (ids) => MX.bylaws.filter((b) => ids.includes(b.id)).map((b) => ({ at: qIndex(b.date) - from, label: BYLAW_SHORT[b.id] ?? b.id }));
   const keyItems = state.mxs === "issued" ? [["5–6 units", ORANGE], ["3–4 units", DARK]]
     : [["5–6, new", ORANGE], ["5–6, conversion", "#f2b48f"], ["3–4, new", DARK], ["3–4, conversion", LIGHT]];
-  const what = state.mxs === "issued" ? "Applications that have a permit issued (some since closed)" : "Applications, whatever became of them";
+  const what = state.mxs === "issued" ? "Applications that have a permit issued, some since closed" : "Applications, whatever became of them";
   $("mx-panels").innerHTML = [
     panel("Toronto and East York and Ward 23: sixplexes allowed", chart({
       labels: labels.map(qLabel), fmt: fmtN, tipLabel: (l, k) => tip(labels[k], k), partialFrom, bars: bars("inside"), height: 200,
       marks: marks(["474-2023", "47-2025", "654-2025"]),
-    }) + key(keyItems), `${what}, by the quarter the size was first applied for, from 2020. Wards 4, 9 to 14, 19 and 23.`),
+    }) + key(keyItems), `${what}, by the quarter the size was first applied for, from 2020. The sixplex wards are Wards 4, 9 to 14, 19 and 23.`),
     panel("The rest of the city: up to fourplexes", chart({
       labels: labels.map(qLabel), fmt: fmtN, tipLabel: (l, k) => tip(labels[k], k), partialFrom, bars: bars("outside"), height: 200,
       marks: marks(["474-2023"]),
-    }) + key(keyItems), `${what}. The other 16 wards, where a fiveplex or sixplex needs a minor variance or a rezoning.`),
+    }) + key(keyItems), `${what}. The panel covers the other 16 wards, where a fiveplex or sixplex needs a minor variance or a rezoning.`),
   ].join("");
 
   // five full quarters since 654-2025 (from July 2025) against the five before
@@ -496,7 +496,7 @@ function renderMultiplex() {
     + `The permit files have no multiplex flag: these are building permits for houseplexes of three to six units, new or converted, `
     + `with the size read from the permit's proposed use or description, to ${monthName(MX.last_month)}. `
     + `In the ${n} full quarters since July 2025 (${span(start, start + n)}) there were <b>${fmtN(since("inside", "5-6"))}</b> ${noun} for 5–6 unit houseplexes in the sixplex wards, `
-    + `against ${fmtN(before("inside", "5-6"))} in the ${n} quarters before; in the rest of the city, ${fmtN(since("outside", "5-6"))} against ${fmtN(before("outside", "5-6"))}. `
+    + `against ${fmtN(before("inside", "5-6"))} in the ${n} quarters before. In the rest of the city, there were ${fmtN(since("outside", "5-6"))} against ${fmtN(before("outside", "5-6"))}. `
     + `Three- and four-unit ${noun} went from ${fmtN(before("inside", "3-4"))} to ${fmtN(since("inside", "3-4"))} in the sixplex wards and from ${fmtN(before("outside", "3-4"))} to ${fmtN(since("outside", "3-4"))} elsewhere.`;
 
   // the ward table counts every application (the files' statuses aren't kept by ward)
@@ -513,14 +513,14 @@ function renderMultiplex() {
   $("mx-wards").innerHTML = `<thead><tr><th class="txt" rowspan="2">Ward</th><th class="txt" rowspan="2">Zoning</th><th colspan="2">3–4 units</th><th colspan="2">5–6 units</th></tr>
     <tr><th>Before</th><th>Since</th><th>Before</th><th>Since</th></tr></thead>
     <tbody>${order.map(wardRow).join("")}${sumRow("Sixplex wards", (w) => w.sixplex)}${sumRow("Other wards", (w) => !w.sixplex)}</tbody>`;
-  $("mx-ward-lede").innerHTML = `All applications by ward: <b>before</b> is ${span(start - n, start)}, <b>since</b> is ${span(start, start + n)}, `
-    + `the ${n} full quarters on either side of 654-2025. A permit's ward is the City's (the 25 wards of 2018).`;
+  $("mx-ward-lede").innerHTML = `All applications by ward, where <b>before</b> is ${span(start - n, start)} and <b>since</b> is ${span(start, start + n)}, `
+    + `the ${n} full quarters on either side of 654-2025. A permit's ward is the City's, from the 25 wards of 2018.`;
   const noSize = Object.entries(MX.no_size).filter(([y]) => +y >= 2023).map(([, v]) => v);
-  $("mx-notes").innerHTML = `What these figures can't show: how many homes are built (an application can be refused, withdrawn or never built; `
-    + `the chart's "Permit issued" view counts those with a permit, and the latest applications have had the least time to get one), nor projects that went to the Committee of Adjustment or a rezoning before applying for a permit, `
+  $("mx-notes").innerHTML = `There are two things these figures cannot show. First, they cannot show how many homes are built, since an application can be refused, withdrawn or never built. `
+    + `The chart's "Permit issued" view counts those with a permit; the latest applications have had the least time to get one. Second, they cannot show projects that went to the Committee of Adjustment or a rezoning before applying for a permit, `
     + `which show up only when they apply. A project's size is its latest revision's, dated by the application that first gave it that size: `
-    + `a fourplex later revised to five units counts as a fiveplex from the revision. Three-unit houses include detached houses with two secondary suites, which the by-laws don't call houseplexes. `
-    + `Garden and laneway suites are separate buildings and aren't counted. About ${fmtN(sum(noSize) / noSize.length)} projects a year since 2023 are filed as houses of three or more units without a size the text gives; they are left out. `
+    + `a fourplex later revised to five units counts as a fiveplex from the revision. Three-unit houses include detached houses with two secondary suites, which the by-laws do not call houseplexes. `
+    + `Garden and laneway suites are separate buildings and are not counted. About ${fmtN(sum(noSize) / noSize.length)} projects a year since 2023 are left out because they are filed as houses of three or more units without a size the text gives. `
     + `Permits start in 2017; ${(MX.placed_share * 100).toFixed(1)}% are placed in a neighbourhood.`;
 }
 
@@ -540,8 +540,8 @@ function renderContext() {
   $("context").innerHTML = `<thead><tr><th>Series</th><th class="txt">Area</th><th>Latest</th><th>Value</th><th>1 year</th><th>5 years</th><th>Trend</th><th class="txt">Unit, frequency, table</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
-$("method-note").textContent = "Neighbourhood figures: permits and applications sum the years in the period; rents and vacancy average them; "
-  + "per-household rates divide by private households at the census nearest the period's start (2011 for periods before 2014, 2016 to 2018, then 2021). "
+$("method-note").textContent = "In the neighbourhood figures, permits and applications sum the years in the period, while rents and vacancy average them. "
+  + "Per-household rates divide by private households at the census nearest the period's start (2011 for periods before 2014, 2016 to 2018, then 2021). "
   + "Map classes are sixths of the neighbourhoods. Correlations with the census are Spearman's; the permits check also gives Pearson's, as pipeline/permits.py does.";
 
 function render() {
