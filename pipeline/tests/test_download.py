@@ -214,6 +214,33 @@ class BikeShareRollover(unittest.TestCase):
         self.assertEqual(manifest["missing_months"], ["2026-12"])
         self.assertEqual(sorted(manifest["files"]), ["toronto_bikeshare_2026.zip", "toronto_bikeshare_2027.zip"])
 
+    def test_station_columns_fall_back_without_mixing_types(self):
+        # With Bike Share's live list unreadable, every column comes from the committed table.
+        # Filling a missing float column with text is deprecated in pandas 3 (an error in 4).
+        import warnings
+        import bikeshare
+        import pandas as pd
+
+        keys = pd.Series([7000, 7001, 7002])
+        live = pd.DataFrame(columns=["station", "name", "lat", "listed"]).set_index("station")
+        names = {7002: "Queen / Spadina"}
+        prev = pd.DataFrame({"station": [7000, 7001], "name": ["Bay / King", "Front / Yonge"], "lat": [43.65, None],
+                             "listed": ["2026-11-01", "2026-10-01"]}).set_index("station")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            name = bikeshare.first_known(keys, live.get("name"), names, prev.get("name"))
+            lat = bikeshare.first_known(keys, live.get("lat"), prev.get("lat"))
+            listed = bikeshare.first_known(keys, live.get("listed"), None, prev.get("listed"))
+        self.assertEqual(name.tolist(), ["Bay / King", "Front / Yonge", "Queen / Spadina"])
+        self.assertEqual(lat.dtype, "float64")
+        self.assertEqual(lat.isna().tolist(), [False, True, True])
+        self.assertEqual(listed.tolist()[:2], ["2026-11-01", "2026-10-01"])
+        self.assertTrue(pd.isna(listed.iloc[2]))
+        # The live list wins where it has a value.
+        on_list = pd.DataFrame({"station": [7001], "name": ["Front St W / Yonge St"]}).set_index("station")
+        self.assertEqual(bikeshare.first_known(keys, on_list.get("name"), names, prev.get("name")).tolist(),
+                         ["Bay / King", "Front St W / Yonge St", "Queen / Spadina"])
+
     def test_bikeshare_main_waits_when_requested_year_zip_not_yet_on_disk(self):
         import bikeshare
         import pandas as pd

@@ -334,6 +334,18 @@ def main(only: list[str]) -> int:
     return stations(city, station, profile, old["stations"], names, read, years, unmatched)
 
 
+def first_known(keys: pd.Series, *sources) -> pd.Series:
+    """Each key's value in the first source (a Series or dict by key; None is skipped) that
+    has one. The sources are combined as objects and the type read from the result, since
+    filling an all-missing float column with text (when Bike Share's live list could not be
+    read) is deprecated in pandas 3 and will stop with an error in pandas 4."""
+    out = pd.Series(None, index=keys.index, dtype=object)
+    for s in sources:
+        if s is not None:
+            out = out.fillna(keys.map(s).astype(object))
+    return out.infer_objects()
+
+
 def stations(city, station, profile, prev, names, read, years, unmatched) -> int:
     before = json.loads((OUT / "manifest.json").read_text()) if (OUT / "manifest.json").exists() else {}
     known_gaps = set(before.get("missing_months", []))
@@ -351,14 +363,12 @@ def stations(city, station, profile, prev, names, read, years, unmatched) -> int
     live = live_stations()
     span = station.groupby("station").month.agg(first="min", last="max")
     st = pd.DataFrame({"station": sorted(set(span.index) | set(live.station))})
-    st["name"] = st.station.map(live.set_index("station").name if len(live) else {}).fillna(st.station.map({i: nm for i, (m, nm) in names.items()}))
+    on_list, committed = live.set_index("station"), prev.set_index("station") if len(prev) else pd.DataFrame()
+    st["name"] = first_known(st.station, on_list.get("name"), {i: nm for i, (m, nm) in names.items()}, committed.get("name"))
     for col in ("lat", "lon", "capacity", "listed"):
-        st[col] = st.station.map(live.set_index("station")[col]) if len(live) else np.nan
-        if len(prev) and col in prev:
-            st[col] = st[col].fillna(st.station.map(prev.set_index("station")[col]))
+        st[col] = first_known(st.station, on_list.get(col), committed.get(col))
     st["by"] = np.where(st.lat.notna(), "list", None)
     if len(prev):
-        st["name"] = st.name.fillna(st.station.map(prev.set_index("station").name))
         if "by" in prev:
             st["by"] = st.station.map(prev.set_index("station").by).where(st.station.map(prev.set_index("station").lat).notna()).fillna(st.by)
             st.loc[st.listed == pd.Timestamp.today().date().isoformat(), "by"] = "list"
