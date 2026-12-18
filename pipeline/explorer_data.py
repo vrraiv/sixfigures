@@ -313,11 +313,11 @@ def transport(b: Book):
     listed = pd.Timestamp(t["nb"]["listed"])
     docks = pd.Series(t["nb"]["docks"], dtype=float)
     b.add("transport", "bike_docks", "Bike Share docks per 1,000 residents", "Bike Share docks", "rate", ["today"],
-          [listed.year + (listed.dayofyear - 1) / 365], "snapshot", [(docks / pop * 1000).where(docks > 0)], group="Bike Share",
+          [listed.year + (listed.day_of_year - 1) / 365], "snapshot", [(docks / pop * 1000).where(docks > 0)], group="Bike Share",
           note=f"Bike Share's station list of {t['nb']['listed']}; no figure where the neighbourhood has no station.", digits=2)
     ttc = t["ttc"]
     feeds = ttc["feeds"]
-    when = [pd.Timestamp(f).year + (pd.Timestamp(f).dayofyear - 1) / 365 for f in feeds]
+    when = [pd.Timestamp(f).year + (pd.Timestamp(f).day_of_year - 1) / 365 for f in feeds]
     kept = "The TTC's schedule, not its ridership (which isn't published by route or stop). One period for each schedule the site has kept, named by its first day."
 
     def all_modes(nb):
@@ -354,7 +354,7 @@ def elections(b: Book):
 def rentals(b: Book):
     r = pd.read_csv(HERE / "rentals" / "by_nbhd.csv")
     snaps = sorted(r.snapshot.unique())
-    t = [pd.Timestamp(s).year + (pd.Timestamp(s).dayofyear - 1) / 365 for s in snaps]
+    t = [pd.Timestamp(s).year + (pd.Timestamp(s).day_of_year - 1) / 365 for s in snaps]
     for key, col, label, short in (("short_term", "short_term_per_1000hh", "Short-term rental listings (stays under 28 nights) per 1,000 households",
                                     "Short-term listings"),
                                    ("listings", "listings_per_1000hh", "Airbnb listings per 1,000 households", "Airbnb listings"),
