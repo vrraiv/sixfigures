@@ -204,6 +204,13 @@ a file. The files are:
 The address points are refreshed daily by the City; `search.json` is a snapshot of the
 2026-10-26 file.
 
+The City's boundary files have carried each area's code twice, as `AREA_SHORT_CODE` and
+`AREA_LONG_CODE`, with the same values. On December 17, 2026 the City dropped `AREA_SHORT_CODE`
+from the 158-neighbourhood file and from the table behind it; the names, codes and outlines did
+not change. The scripts read the code through `places.area_code`, which takes `AREA_SHORT_CODE`
+where a file still has it and `AREA_LONG_CODE` where it does not, and stops if the two disagree.
+The ward and 140-neighbourhood files still have both.
+
 The housing stock and pipeline files (downloaded 2026-12-02) are for the forecast model. They
 are the apartment building registrations (3,611 buildings, 328,273 units), rental demolition
 and replacement approvals (174, from 2017), development applications (8,639 from 2008, one row

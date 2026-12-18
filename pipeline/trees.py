@@ -180,7 +180,7 @@ import pandas as pd
 import pyogrio
 import shapely
 
-from places import METRIC_CRS, common, da_polygons, place
+from places import METRIC_CRS, area_code, common, da_polygons, place
 
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
@@ -483,7 +483,7 @@ def canopy_change() -> dict:
     # each 158-model neighbourhood's 140-model parent: 124 are unchanged, 34 are the parts of 16 that were split
     n158 = gpd.read_file(CHANGE_FILES["neighbourhoods_158"]).to_crs(METRIC_CRS)
     n140 = gpd.read_file(CHANGE_FILES["neighbourhoods_140"]).to_crs(METRIC_CRS)
-    n158["nbhd_id"], n140["hood_140"] = n158.AREA_SHORT_CODE.astype(int), n140.AREA_SHORT_CODE.astype(int)
+    n158["nbhd_id"], n140["hood_140"] = area_code(n158).astype(int), area_code(n140).astype(int)
     pts = gpd.GeoDataFrame(n158[["nbhd_id"]], geometry=n158.representative_point(), crs=METRIC_CRS)
     parent = gpd.sjoin(pts, n140[["hood_140", "geometry"]], predicate="within").set_index("nbhd_id").hood_140
     if len(parent) != len(n158) or parent.nunique() != 140:

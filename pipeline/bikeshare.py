@@ -252,8 +252,9 @@ def neighbourhood(st: pd.DataFrame) -> pd.Series:
     import geopandas as gpd
     if not NBHD.exists():
         sys.exit(f"{NBHD} is missing: python pipeline/download.py --toronto {NBHD.name}")
+    from places import area_code
     nb = gpd.read_file(NBHD)
-    nb["nbhd_id"] = nb["AREA_SHORT_CODE"].astype(int)
+    nb["nbhd_id"] = area_code(nb).astype(int)
     has = st.lat.notna()
     pts = gpd.GeoDataFrame(st[has][["station"]], geometry=gpd.points_from_xy(st[has].lon, st[has].lat), crs=4326).to_crs(32617)
     j = gpd.sjoin_nearest(pts, nb[["nbhd_id", "geometry"]].to_crs(32617), max_distance=150, distance_col="m")
