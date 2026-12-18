@@ -56,6 +56,8 @@ import pandas as pd
 
 HERE = Path(__file__).parent
 PIPELINE = HERE.parent
+sys.path.insert(0, str(PIPELINE))
+from places import area_code  # noqa: E402
 from fit import ALPHAS, KS, ROUNDS, boost_fit, choose, knn_fit, ridge_fit, self_check, spearman, tune, wmae  # noqa: E402
 
 WEB = PIPELINE.parent / "web" / "public"
@@ -101,7 +103,7 @@ DWELL = {"attached": ("attached", "dw_tot"), "bed3": ("bed3", "bed_tot"), "repai
 
 def neighbours(ids: list[int]) -> list[list[int]]:
     g = gpd.read_file(NEIGHBOURHOODS)
-    g["nbhd_id"] = g.AREA_SHORT_CODE.astype(int)
+    g["nbhd_id"] = area_code(g).astype(int)
     g = g.set_index("nbhd_id").loc[ids].to_crs(2952)
     geom = g.geometry.buffer(5)  # shared edges as digitised don't always meet exactly
     sidx = geom.sindex

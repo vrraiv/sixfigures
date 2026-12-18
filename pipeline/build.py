@@ -30,6 +30,7 @@ from distributions import add_distributions
 from exports import write_csvs
 from figures import GEOMETRY, write_figures
 from measures import CHARS_2021, MEASURES, MONEY, derive_city_shares, derive_shares, label, targets
+from places import area_code
 
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
@@ -136,7 +137,8 @@ def assign_neighbourhoods(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     DAs have no names of their own; this is context, not a DA name. When the
     dominant neighbourhood covers < 90% of the DA, the runner-up is kept too.
     """
-    nb = gpd.read_file(NEIGHBOURHOODS)[["AREA_NAME", "AREA_SHORT_CODE", "geometry"]].to_crs(METRIC_CRS)
+    nb = gpd.read_file(NEIGHBOURHOODS)
+    nb = nb.assign(nbhd_id=area_code(nb).astype(int))[["AREA_NAME", "nbhd_id", "geometry"]].to_crs(METRIC_CRS)
     ov = gpd.overlay(gdf[["DAUID", "geometry"]].to_crs(METRIC_CRS), nb, how="intersection", keep_geom_type=True)
     ov["area"] = ov.area
     ov["share"] = ov.area / ov.groupby("DAUID").area.transform("sum")
@@ -145,7 +147,7 @@ def assign_neighbourhoods(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     second = ov.groupby("DAUID").nth(1).set_index("DAUID")
     out = gdf.set_index("DAUID")
     out["nbhd"] = first.AREA_NAME
-    out["nbhd_id"] = first.AREA_SHORT_CODE.astype(int)
+    out["nbhd_id"] = first.nbhd_id.astype(int)
     split = first.share < 0.9
     out["nbhd2"] = second.AREA_NAME.where(split.reindex(second.index, fill_value=False))
     missing = out.nbhd.isna().sum()

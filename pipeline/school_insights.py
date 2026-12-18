@@ -31,6 +31,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
+from places import area_code
+
 HERE = Path(__file__).parent
 SCHOOLS = HERE / "schools"
 WEB = HERE.parent / "web" / "public"
@@ -61,7 +63,7 @@ def weighted(g: pd.DataFrame, c: str) -> float:
 def paths(ids: list[int]) -> tuple[list[str], dict]:
     """Each neighbourhood's outline as SVG path data, and the box's projection."""
     g = gpd.read_file(NEIGHBOURHOODS)
-    g["nbhd_id"] = g.AREA_SHORT_CODE.astype(int)
+    g["nbhd_id"] = area_code(g).astype(int)
     g = g.set_index("nbhd_id").loc[ids].to_crs(METRIC_CRS)
     g["geometry"] = g.geometry.simplify(SIMPLIFY, preserve_topology=True)
     x0, y0, x1, y1 = g.total_bounds

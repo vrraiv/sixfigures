@@ -22,6 +22,12 @@ sliver between pieces goes to the nearest DA within SNAP (2 m).
     place(df, lon, lat)  df with dauid and nbhd_id (NaN outside Toronto's DAs)
     households()         Series of 2021 private households by nbhd_id
     population()         Series of 2021 population by nbhd_id
+    area_code(g)         the City's code column of a neighbourhood or ward file
+
+The City's files carried each area's code twice, as AREA_SHORT_CODE and AREA_LONG_CODE,
+with the same values. On December 17, 2026 the City dropped AREA_SHORT_CODE from its
+158-neighbourhood file (and from the table behind it); the ward and 140-neighbourhood
+files still have both. area_code reads whichever is there, and stops if the two disagree.
 """
 import json
 from functools import lru_cache
@@ -38,6 +44,18 @@ COMMON = WEB / "data" / "figures" / "2021" / "common.json"
 TILES = WEB / "toronto_da.pmtiles"
 METRIC_CRS = 2952  # NAD83(CSRS) MTM zone 10, metres
 SNAP = 2  # metres: a point off every DA goes to the nearest within this
+
+
+def area_code(g: pd.DataFrame) -> pd.Series:
+    """The code of each area in one of the City's boundary files, as the file gives it
+    ("001" for a neighbourhood, "07" for a ward): AREA_SHORT_CODE, or AREA_LONG_CODE
+    where the file no longer has it."""
+    cols = [c for c in ("AREA_SHORT_CODE", "AREA_LONG_CODE") if c in g]
+    if not cols:
+        raise SystemExit(f"no AREA_SHORT_CODE or AREA_LONG_CODE in the City's file (columns: {', '.join(g.columns)})")
+    if len(cols) == 2 and not g.AREA_SHORT_CODE.equals(g.AREA_LONG_CODE):
+        raise SystemExit("the City's file has AREA_SHORT_CODE and AREA_LONG_CODE that differ: check which is the code")
+    return g[cols[0]].rename("code")
 
 
 @lru_cache

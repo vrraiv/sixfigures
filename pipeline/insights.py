@@ -62,6 +62,7 @@ import census2011
 import census2016
 import extracts
 from school_insights import paths
+from places import area_code
 from measures import INCOME_DATED, INCOME_GROUPS, INCOME_GROUPS_2006, MEASURES, NHS_2011, SHARES, SHARES_2011
 
 HERE = Path(__file__).parent
@@ -313,9 +314,9 @@ def main():
         sys.exit(f"expected 158 neighbourhoods, found {len(ids)}")
 
     # A point inside each neighbourhood, for the page's links to the maps.
-    nb = gpd.read_file(build.NEIGHBOURHOODS)[["AREA_SHORT_CODE", "geometry"]]
+    nb = gpd.read_file(build.NEIGHBOURHOODS)
     pts = nb.to_crs(build.METRIC_CRS).representative_point().to_crs(4326)
-    at = {int(c): [round(p.y, 5), round(p.x, 5)] for c, p in zip(nb.AREA_SHORT_CODE, pts)}
+    at = {int(c): [round(p.y, 5), round(p.x, 5)] for c, p in zip(area_code(nb), pts)}
     # outlines for the page's neighbourhood map, as on the School and Housing pages
     shapes, proj = paths(ids)
     breaks = json.loads((WEB / "breaks.json").read_text())["measures"]

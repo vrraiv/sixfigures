@@ -13,6 +13,8 @@ from pathlib import Path
 
 import geopandas as gpd
 
+from places import area_code
+
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
 OUT = HERE / "out" / "overlays"
@@ -22,7 +24,7 @@ FSA_ZIP = RAW / "lfsa000b21a_e.zip"
 
 def neighbourhoods() -> gpd.GeoDataFrame:
     g = gpd.read_file(RAW / "toronto_neighbourhoods_4326.geojson")
-    return g.assign(code=g.AREA_SHORT_CODE, label=g.AREA_NAME)
+    return g.assign(code=area_code(g), label=g.AREA_NAME)
 
 
 def wards() -> gpd.GeoDataFrame:
