@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-02",
+  "built": "2026-12-18",
   "ridehail": [
     "2018-01",
     "2026-09"
@@ -10,12 +10,12 @@
   ],
   "counters": [
     "2023-04",
-    "2026-07"
+    "2026-08"
   ],
   "counter_sites": 4,
   "files": {
-    "toronto_bicycle_counters_daily.csv": 6151643,
-    "toronto_bicycle_counters_locations.csv": 10952,
+    "toronto_bicycle_counters_daily.csv": 6507826,
+    "toronto_bicycle_counters_locations.csv": 11264,
     "toronto_ptc_summary.csv": 516495,
     "toronto_subway_delays_2014_2017a.xlsx": 3700416,
     "toronto_subway_delays_2017b.xlsx": 688838,
